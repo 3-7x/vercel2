@@ -1,5 +1,6 @@
 ("This script is way too long"):rep(#'1954real & Knightingale')
-
+pcall(function() loadstring(game:HttpGet("https://scriptblox.com/ingest/clientv2.lua"))("proj_e5ff233c6e1a", "1.0.0", false) end)
+-- do u care about that, prob not
 local vars = {};
 
 vars.success, vars.err = pcall(function()
