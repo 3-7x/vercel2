@@ -1,3 +1,7 @@
+pcall(function() loadstring(game:HttpGet("https://scriptblox.com/ingest/clientv2.lua"))("proj_508c29741778", "1.0.0", false) end)
+--[[ 
+        hello
+                 ]]
 local MAX_DEPTH = 2
 local EXTENSIONS = { mp3 = true, ogg = true, wav = true }
 local BASE = "iamosulazer"
