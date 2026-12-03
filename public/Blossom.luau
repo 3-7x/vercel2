@@ -1,24 +1,4 @@
 --!nocheck
---[[
-	Blossom UI Library (single file)
-
-	local Blossom = loadstring(readfile("Blossom.luau"))()      -- executor
-	local Blossom = require(path.to.Blossom)                    -- Studio
-
-	local Window = Blossom.new({ Title = "Blossom", Script = "blossom.lua", Build = "operation one" })
-	Window:Category("Combat")
-	local Rage = Window:Tab({ Name = "Rage", Icon = "target" })
-	local Main = Rage:Section({ Name = "Main", Icon = "robot", Side = 1 })
-	Main:Toggle({ Name = "Enabled", Default = true, Keybind = Enum.KeyCode.C, Callback = print })
-
-	Elements: Toggle, Slider, RangeSlider, Dropdown, Colorpicker, Keybind, Button,
-	          Textbox, Label, Divider, Listbox.
-	Toggle and Label also accept Keybind = and Color = for inline controls.
-	Every element returns an object with .Value and :Set(value, silent).
-
-	Options for Blossom.new: Title, Script, Build, Theme, MenuKey, Font (a font family string),
-	Size and MinSize (Vector2), Resizable (default true). Window:SetSize(width, height) resizes from code.
-]]
 
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
@@ -32,7 +12,6 @@ local RGB = Color3.fromRGB
 local floor, round = math.floor, math.round
 local FULL = 99
 
--- Spacing rule: Pad around every surface, Gap between stacked items. Sizes are even so centring stays on whole pixels.
 local Metrics = {
 	Pad = 10, Gap = 6, SectionGap = 10,
 	Radius = 3, SmallRadius = 2, CardRadius = 4, PillRadius = 5, PopupRadius = 5, FloatRadius = 6, WindowRadius = 6,
@@ -44,64 +23,79 @@ local Metrics = {
 	ChipH = 16, ValueChipH = 17, Swatch = 14, ChipGap = 2,
 }
 
+
 local Themes = {
+	Abyss = {
+		Background = RGB(12, 20, 28), Tab = RGB(10, 17, 24), Outline = RGB(32, 45, 57), Inline = RGB(19, 29, 38),
+		Text = RGB(218, 229, 239), InactiveText = RGB(112, 130, 147), Accent = RGB(103, 166, 205), Element = RGB(22, 33, 43),
+		Gradient = RGB(151, 166, 178), Shadow = RGB(0, 0, 0), HoveredElement = RGB(32, 45, 57),
+	},
 	Blossom = {
-		Background = RGB(42, 44, 52), Tab = RGB(48, 50, 58), Outline = RGB(65, 68, 80), Inline = RGB(56, 58, 68),
-		Text = RGB(232, 234, 245), InactiveText = RGB(126, 130, 148), Accent = RGB(113, 159, 226), Element = RGB(54, 57, 68),
-		Gradient = RGB(172, 187, 209), Shadow = RGB(0, 0, 0), HoveredElement = RGB(72, 77, 90),
+		Background = RGB(35, 37, 45), Tab = RGB(31, 33, 41), Outline = RGB(55, 58, 69), Inline = RGB(43, 45, 54),
+		Text = RGB(221, 224, 236), InactiveText = RGB(133, 136, 153), Accent = RGB(130, 158, 202), Element = RGB(44, 47, 57),
+		Gradient = RGB(166, 175, 192), Shadow = RGB(0, 0, 0), HoveredElement = RGB(56, 60, 72),
 	},
 	Afterglow = {
-		Background = RGB(34, 28, 25), Tab = RGB(30, 23, 20), Outline = RGB(60, 46, 38), Inline = RGB(42, 33, 29),
-		Text = RGB(240, 232, 226), InactiveText = RGB(140, 122, 110), Accent = RGB(255, 145, 60), Element = RGB(49, 34, 27),
-		Gradient = RGB(172, 167, 163), Shadow = RGB(0, 0, 0), HoveredElement = RGB(70, 51, 42),
-	},
-	Frostbite = {
-		Background = RGB(22, 30, 38), Tab = RGB(16, 25, 32), Outline = RGB(42, 58, 72), Inline = RGB(27, 38, 47),
-		Text = RGB(228, 240, 248), InactiveText = RGB(114, 136, 152), Accent = RGB(86, 219, 255), Element = RGB(28, 39, 52),
-		Gradient = RGB(164, 172, 178), Shadow = RGB(0, 0, 0), HoveredElement = RGB(44, 60, 74),
-	},
-	Volt = {
-		Background = RGB(24, 24, 20), Tab = RGB(18, 18, 14), Outline = RGB(54, 54, 40), Inline = RGB(32, 32, 26),
-		Text = RGB(242, 242, 226), InactiveText = RGB(134, 134, 112), Accent = RGB(255, 250, 76), Element = RGB(32, 32, 26),
-		Gradient = RGB(170, 170, 158), Shadow = RGB(0, 0, 0), HoveredElement = RGB(58, 58, 44),
+		Background = RGB(34, 28, 25), Tab = RGB(29, 24, 21), Outline = RGB(58, 47, 41), Inline = RGB(42, 35, 31),
+		Text = RGB(229, 218, 209), InactiveText = RGB(143, 125, 114), Accent = RGB(196, 126, 83), Element = RGB(47, 36, 30),
+		Gradient = RGB(168, 153, 143), Shadow = RGB(0, 0, 0), HoveredElement = RGB(60, 47, 39),
 	},
 	Obsidian = {
-		Background = RGB(16, 16, 18), Tab = RGB(12, 11, 14), Outline = RGB(44, 42, 52), Inline = RGB(24, 24, 29),
-		Text = RGB(234, 232, 244), InactiveText = RGB(118, 114, 134), Accent = RGB(159, 109, 255), Element = RGB(24, 23, 31),
-		Gradient = RGB(166, 164, 175), Shadow = RGB(0, 0, 0), HoveredElement = RGB(236, 240, 248),
+		Background = RGB(17, 16, 21), Tab = RGB(13, 12, 17), Outline = RGB(43, 40, 49), Inline = RGB(25, 24, 31),
+		Text = RGB(224, 220, 233), InactiveText = RGB(126, 120, 142), Accent = RGB(150, 123, 194), Element = RGB(27, 25, 34),
+		Gradient = RGB(165, 158, 177), Shadow = RGB(0, 0, 0), HoveredElement = RGB(39, 36, 48),
 	},
 	["Sakura Drift"] = {
-		Background = RGB(38, 28, 34), Tab = RGB(32, 23, 29), Outline = RGB(70, 50, 62), Inline = RGB(48, 35, 43),
-		Text = RGB(248, 234, 242), InactiveText = RGB(150, 122, 138), Accent = RGB(255, 155, 205), Element = RGB(44, 46, 48),
-		Gradient = RGB(176, 166, 172), Shadow = RGB(0, 0, 0), HoveredElement = RGB(77, 53, 67),
-	},
-	["Neon Mirage"] = {
-		Background = RGB(22, 16, 34), Tab = RGB(17, 12, 28), Outline = RGB(54, 40, 82), Inline = RGB(32, 23, 48),
-		Text = RGB(238, 232, 252), InactiveText = RGB(128, 114, 160), Accent = RGB(255, 86, 255), Element = RGB(30, 21, 46),
-		Gradient = RGB(144, 163, 182), Shadow = RGB(0, 0, 0), HoveredElement = RGB(56, 39, 84),
-	},
-	["Copper Dust"] = {
-		Background = RGB(39, 30, 25), Tab = RGB(34, 25, 20), Outline = RGB(72, 54, 42), Inline = RGB(49, 36, 28),
-		Text = RGB(244, 232, 220), InactiveText = RGB(148, 124, 104), Accent = RGB(243, 152, 86), Element = RGB(51, 34, 22),
-		Gradient = RGB(173, 164, 155), Shadow = RGB(0, 0, 0), HoveredElement = RGB(77, 56, 42),
-	},
-	Abyss = {
-		Background = RGB(12, 20, 28), Tab = RGB(8, 15, 22), Outline = RGB(30, 48, 62), Inline = RGB(18, 30, 40),
-		Text = RGB(222, 236, 246), InactiveText = RGB(100, 128, 148), Accent = RGB(52, 176, 238), Element = RGB(16, 28, 38),
-		Gradient = RGB(158, 169, 176), Shadow = RGB(0, 0, 0), HoveredElement = RGB(32, 51, 67),
-	},
-	Porcelain = {
-		Background = RGB(250, 248, 244), Tab = RGB(236, 234, 230), Outline = RGB(214, 212, 208), Inline = RGB(255, 255, 255),
-		Text = RGB(44, 46, 54), InactiveText = RGB(140, 142, 150), Accent = RGB(133, 176, 255), Element = RGB(255, 255, 255),
-		Gradient = RGB(214, 218, 226), Shadow = RGB(120, 120, 120), HoveredElement = RGB(255, 255, 255),
+		Background = RGB(36, 28, 34), Tab = RGB(31, 24, 29), Outline = RGB(63, 48, 59), Inline = RGB(44, 35, 42),
+		Text = RGB(233, 216, 227), InactiveText = RGB(146, 121, 137), Accent = RGB(194, 133, 164), Element = RGB(46, 36, 44),
+		Gradient = RGB(171, 154, 164), Shadow = RGB(0, 0, 0), HoveredElement = RGB(58, 46, 56),
 	},
 	Graphite = {
-		Background = RGB(32, 30, 30), Tab = RGB(40, 40, 40), Outline = RGB(58, 60, 62), Inline = RGB(42, 45, 46),
-		Text = RGB(236, 236, 250), InactiveText = RGB(128, 128, 134), Accent = RGB(105, 159, 237), Element = RGB(44, 46, 46),
-		Gradient = RGB(190, 190, 190), Shadow = RGB(0, 0, 0), HoveredElement = RGB(67, 70, 72),
+		Background = RGB(31, 30, 30), Tab = RGB(27, 27, 28), Outline = RGB(53, 54, 56), Inline = RGB(39, 40, 41),
+		Text = RGB(222, 222, 228), InactiveText = RGB(128, 130, 135), Accent = RGB(124, 151, 183), Element = RGB(41, 42, 43),
+		Gradient = RGB(168, 169, 174), Shadow = RGB(0, 0, 0), HoveredElement = RGB(53, 54, 56),
+	},
+	["Midnight Haze"] = {
+		Background = RGB(23, 25, 34), Tab = RGB(19, 21, 29), Outline = RGB(43, 46, 60), Inline = RGB(30, 33, 44),
+		Text = RGB(218, 221, 235), InactiveText = RGB(122, 127, 151), Accent = RGB(126, 139, 190), Element = RGB(32, 35, 47),
+		Gradient = RGB(157, 164, 183), Shadow = RGB(0, 0, 0), HoveredElement = RGB(44, 48, 63),
+	},
+	["Dusk"] = {
+		Background = RGB(35, 31, 34), Tab = RGB(30, 27, 30), Outline = RGB(58, 51, 57), Inline = RGB(43, 38, 42),
+		Text = RGB(226, 218, 222), InactiveText = RGB(139, 124, 133), Accent = RGB(177, 132, 150), Element = RGB(45, 39, 44),
+		Gradient = RGB(166, 151, 157), Shadow = RGB(0, 0, 0), HoveredElement = RGB(58, 49, 56),
+	},
+	["Slate Blue"] = {
+		Background = RGB(27, 32, 39), Tab = RGB(23, 28, 35), Outline = RGB(47, 55, 65), Inline = RGB(34, 40, 48),
+		Text = RGB(218, 226, 235), InactiveText = RGB(124, 139, 154), Accent = RGB(119, 157, 190), Element = RGB(36, 43, 52),
+		Gradient = RGB(158, 172, 185), Shadow = RGB(0, 0, 0), HoveredElement = RGB(48, 57, 68),
+	},
+	["Mauve"] = {
+		Background = RGB(34, 28, 38), Tab = RGB(29, 24, 33), Outline = RGB(58, 47, 65), Inline = RGB(42, 35, 47),
+		Text = RGB(226, 217, 234), InactiveText = RGB(143, 125, 153), Accent = RGB(163, 133, 181), Element = RGB(45, 37, 50),
+		Gradient = RGB(169, 155, 178), Shadow = RGB(0, 0, 0), HoveredElement = RGB(57, 46, 64),
+	},
+	["Forest Shade"] = {
+		Background = RGB(25, 32, 29), Tab = RGB(21, 27, 25), Outline = RGB(44, 55, 49), Inline = RGB(32, 40, 36),
+		Text = RGB(218, 229, 220), InactiveText = RGB(121, 143, 129), Accent = RGB(121, 166, 139), Element = RGB(34, 43, 38),
+		Gradient = RGB(154, 170, 159), Shadow = RGB(0, 0, 0), HoveredElement = RGB(46, 57, 50),
 	},
 }
-local ThemeOrder = { "Blossom", "Afterglow", "Frostbite", "Volt", "Obsidian", "Sakura Drift", "Neon Mirage", "Copper Dust", "Abyss", "Porcelain", "Graphite" }
+
+local ThemeOrder = {
+	"Abyss",
+	"Blossom",
+	"Afterglow",
+	"Obsidian",
+	"Sakura Drift",
+	"Graphite",
+	"Midnight Haze",
+	"Dusk",
+	"Slate Blue",
+	"Mauve",
+	"Forest Shade",
+}
+
 local ThemeKeys = {
 	{ "Background", "Background" }, { "Tab", "Tab" }, { "Outline", "Outline" }, { "Inline", "Inline" },
 	{ "Text", "Text" }, { "Inactive Text", "InactiveText" }, { "Accent", "Accent" }, { "Element", "Element" },
@@ -125,11 +119,6 @@ local Current = table.clone(Themes.Blossom)
 local Casing = "Normal"
 local FontFamily = INTER
 local BodyWeight = Enum.FontWeight.SemiBold
-
--------------------------------------------------------------------------------
--- Animator: one render-step loop driving springs. Retargeting keeps velocity,
--- so interrupted motion stays continuous, and it costs far less than TweenService.
--------------------------------------------------------------------------------
 
 local Presets = {
 	Fast = { W = 42, Z = 1 },      -- hover and colour feedback
@@ -263,11 +252,6 @@ local function ensureLoop()
 		sweepHover()
 	end)
 end
-
--------------------------------------------------------------------------------
--- Theme, casing and font registries
--------------------------------------------------------------------------------
-
 local Bound, ByKey, Dynamic, Cased, NoFade = {}, {}, {}, {}, {}
 
 local function resolve(source)
@@ -404,8 +388,6 @@ local function new(class, props, parent)
 	return inst
 end
 
--- Top-aligned text at a computed whole-pixel offset. Roblox blurs glyphs that land on half pixels,
--- which is what centred alignment produces when the free space is odd.
 local function capOffset(rowH, size)
 	local capHeight = round(size * 0.7)
 	return math.ceil((rowH - capHeight) / 2 - round(size * 0.16))
@@ -449,13 +431,11 @@ local function addGradient(inst)
 	return gradient
 end
 
--- Native UIShadow styles, fitted to the original: a CSS-like blur (2 sigma) with Spread split across both sides.
 local Shadows = {
 	Large = { Blur = 10, Spread = 0, Transparency = 0.3 },    -- window and popup windows
 	PickerKnob = { Blur = 6, Spread = 6, Transparency = 0.5 }, -- colour picker knobs only
 }
 
--- UIShadow is still rolling out, so clients without it simply draw no shadow.
 local ShadowsAvailable = pcall(function() Instance.new("UIShadow"):Destroy() end)
 
 local function addShadow(inst, style)
@@ -480,8 +460,6 @@ local function isClick(input)
 	return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
 end
 
--- AbsolutePosition and GetMouseLocation use different origins whenever a top bar inset exists.
--- Offsetting by the ScreenGui's own AbsolutePosition puts the pointer in AbsolutePosition space.
 local ScreenRef
 
 local function mousePos()
@@ -500,7 +478,6 @@ local function inside(frame, point, margin)
 	return point.X >= p.X - margin and point.X <= p.X + s.X + margin and point.Y >= p.Y - margin and point.Y <= p.Y + s.Y + margin
 end
 
--- Polls once per rendered frame, so dragging costs one update per frame however fast the mouse reports.
 local function beginDrag(onMove, onEnd, onFrame)
 	local last
 	local function job(dt)
@@ -524,8 +501,6 @@ local function beginDrag(onMove, onEnd, onFrame)
 	end)
 end
 
--- Roblox skips MouseLeave on fast movement and fires MouseEnter for covered objects, so hover
--- is confirmed against the pointer every frame instead of trusting those events alone.
 local Focus
 local HoverSet = {}
 
