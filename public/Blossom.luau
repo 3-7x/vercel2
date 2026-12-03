@@ -1,17 +1,15 @@
---!nocheck
-
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
-
+local LucideIcons = loadstring(game:HttpGet("https://raw.githubusercontent.com/latte-soft/lucide-roblox/refs/heads/master/lib/Icons.luau"))()
+local Lucide48 = LucideIcons["48px"]
 local INTER = "rbxassetid://12187365364"
 local Vec2, Dim2 = Vector2.new, UDim2.new
 local Offset = UDim2.fromOffset
 local RGB = Color3.fromRGB
 local floor, round = math.floor, math.round
 local FULL = 99
-
 local Metrics = {
 	Pad = 10, Gap = 6, SectionGap = 10,
 	Radius = 3, SmallRadius = 2, CardRadius = 4, PillRadius = 5, PopupRadius = 5, FloatRadius = 6, WindowRadius = 6,
@@ -22,8 +20,6 @@ local Metrics = {
 	ToggleW = 28, ToggleH = 16, ToggleKnob = 10, Knob = 11, PickerKnob = 8, TrackH = 9, TrackY = 24, TrackInset = 5,
 	ChipH = 16, ValueChipH = 17, Swatch = 14, ChipGap = 2,
 }
-
-
 local Themes = {
 	Abyss = {
 		Background = RGB(12, 20, 28), Tab = RGB(10, 17, 24), Outline = RGB(32, 45, 57), Inline = RGB(19, 29, 38),
@@ -81,7 +77,6 @@ local Themes = {
 		Gradient = RGB(154, 170, 159), Shadow = RGB(0, 0, 0), HoveredElement = RGB(46, 57, 50),
 	},
 }
-
 local ThemeOrder = {
 	"Abyss",
 	"Blossom",
@@ -95,7 +90,6 @@ local ThemeOrder = {
 	"Mauve",
 	"Forest Shade",
 }
-
 local ThemeKeys = {
 	{ "Background", "Background" }, { "Tab", "Tab" }, { "Outline", "Outline" }, { "Inline", "Inline" },
 	{ "Text", "Text" }, { "Inactive Text", "InactiveText" }, { "Accent", "Accent" }, { "Element", "Element" },
@@ -114,24 +108,20 @@ local Fonts = {
 }
 local FontOrder = { "Inter", "Builder Sans", "Roboto", "Montserrat", "Source Sans Pro", "Ubuntu", "Nunito", "Arimo" }
 local WeightOrder = { "Regular", "Medium", "SemiBold", "Bold" }
-
 local Current = table.clone(Themes.Blossom)
 local Casing = "Normal"
 local FontFamily = INTER
 local BodyWeight = Enum.FontWeight.SemiBold
-
 local Presets = {
-	Fast = { W = 42, Z = 1 },      -- hover and colour feedback
-	Knob = { W = 44, Z = 0.86 },   -- toggles and slider knobs
-	Follow = { W = 34, Z = 1 },    -- things attached to the pointer
-	Smooth = { W = 26, Z = 1 },    -- layout and popups
-	Soft = { W = 19, Z = 1 },      -- page transitions, theme morphs
-	Settle = { W = 24, Z = 0.8 },  -- small overshoot for reflow
+	Fast = { W = 42, Z = 1 },
+	Knob = { W = 44, Z = 0.86 },
+	Follow = { W = 34, Z = 1 },
+	Smooth = { W = 26, Z = 1 },
+	Soft = { W = 19, Z = 1 },
+	Settle = { W = 24, Z = 0.8 },
 }
-
 local Active, Tracks, Jobs = {}, {}, {}
 local EPS = { number = 0.0015, Color3 = 0.003, UDim2 = 0.4, Vector2 = 0.4 }
-
 local function encode(v)
 	local kind = typeof(v)
 	if kind == "number" then return { v } end
@@ -140,14 +130,12 @@ local function encode(v)
 	if kind == "Vector2" then return { v.X, v.Y } end
 	error("cannot animate " .. kind)
 end
-
 local function decode(kind, x)
 	if kind == "number" then return x[1] end
 	if kind == "Color3" then return Color3.new(math.clamp(x[1], 0, 1), math.clamp(x[2], 0, 1), math.clamp(x[3], 0, 1)) end
 	if kind == "UDim2" then return Dim2(x[1], round(x[2]), x[3], round(x[4])) end
 	return Vec2(round(x[1]), round(x[2]))
 end
-
 local function untrack(entry)
 	entry.Dead = true
 	local map = Tracks[entry.Target]
@@ -156,7 +144,6 @@ local function untrack(entry)
 		if next(map) == nil then Tracks[entry.Target] = nil end
 	end
 end
-
 local function animate(target, prop, goal, preset, opts)
 	local map = Tracks[target]
 	if not map then map = {}; Tracks[target] = map end
@@ -174,18 +161,15 @@ local function animate(target, prop, goal, preset, opts)
 	entry.Done = opts and opts.Done or nil
 	entry.Step = opts and opts.Step or nil
 end
-
 local function snap(target, prop, value)
 	local map = Tracks[target]
 	local entry = map and map[prop]
 	if entry then untrack(entry) end
 	target[prop] = value
 end
-
 local function place(target, prop, value, animated, preset)
 	if animated then animate(target, prop, value, preset) else snap(target, prop, value) end
 end
-
 local function stepAnimator(dt)
 	dt = math.min(dt, 1 / 20)
 	local cache = {}
@@ -241,7 +225,6 @@ local function stepAnimator(dt)
 		end
 	end
 end
-
 local FrameConnection
 local sweepHover
 local function ensureLoop()
@@ -253,12 +236,10 @@ local function ensureLoop()
 	end)
 end
 local Bound, ByKey, Dynamic, Cased, NoFade = {}, {}, {}, {}, {}
-
 local function resolve(source)
 	if type(source) == "function" then return source() end
 	return Current[source]
 end
-
 local function forget(inst)
 	local bindings = Bound[inst]
 	if bindings then
@@ -271,7 +252,6 @@ local function forget(inst)
 	end
 	Bound[inst], Dynamic[inst], Cased[inst], Tracks[inst], NoFade[inst] = nil, nil, nil, nil, nil
 end
-
 local function bind(inst, prop, source)
 	local bindings = Bound[inst]
 	if not bindings then
@@ -289,7 +269,6 @@ local function bind(inst, prop, source)
 	end
 	inst[prop] = resolve(source)
 end
-
 local function refresh(inst, preset)
 	local bindings = Bound[inst]
 	if not bindings then return end
@@ -302,18 +281,15 @@ local function refresh(inst, preset)
 		end
 	end
 end
-
 local function applyCase(text)
 	if Casing == "Lower Case" then return string.lower(text) end
 	if Casing == "Upper Case" or Casing == "Bold Case" then return string.upper(text) end
 	return text
 end
-
 local function fontOf(weight)
 	if Casing == "Bold Case" then weight = Enum.FontWeight.Bold end
 	return Font.new(FontFamily, weight or BodyWeight, Enum.FontStyle.Normal)
 end
-
 local function setText(inst, text, prop)
 	prop = prop or "Text"
 	local entry = Cased[inst]
@@ -321,7 +297,6 @@ local function setText(inst, text, prop)
 	entry[prop] = text
 	inst[prop] = applyCase(text)
 end
-
 local function applyTextSettings()
 	for inst, entry in Cased do
 		for prop, raw in entry do
@@ -330,9 +305,7 @@ local function applyTextSettings()
 		inst.FontFace = fontOf(entry.Weight)
 	end
 end
-
 local TEXT_CLASSES = { TextLabel = true, TextButton = true, TextBox = true }
-
 local function new(class, props, parent)
 	local inst = Instance.new(class)
 	if inst:IsA("GuiObject") then
@@ -387,12 +360,10 @@ local function new(class, props, parent)
 	if parent then inst.Parent = parent end
 	return inst
 end
-
 local function capOffset(rowH, size)
 	local capHeight = round(size * 0.7)
 	return math.ceil((rowH - capHeight) / 2 - round(size * 0.16))
 end
-
 local function label(parent, o)
 	local size, rowH = o.TextSize or 12, o.RowH or Metrics.Row
 	local x = o.X or 0
@@ -403,15 +374,11 @@ local function label(parent, o)
 		Size = o.W and Offset(o.W, rowH) or Dim2(1, -x - (o.Right or 0), 0, rowH),
 	}, parent)
 end
-
--- Centres text inside a fixed width using its measured bounds, floored to a whole pixel.
 local function centeredLabel(parent, width, o)
 	o.Truncate = Enum.TextTruncate.AtEnd
 	local text = label(parent, o)
 	local y, rowH = text.Position.Y.Offset, o.RowH or Metrics.Row
 	local function fit()
-		-- The box keeps the full available width. Sizing a truncating label from its own
-		-- bounds shrinks it further each time, because truncated text measures narrower.
 		text.Size = Offset(width - 12, rowH)
 		text.Position = Offset(floor((width - math.min(math.ceil(text.TextBounds.X), width - 12)) / 2), y)
 	end
@@ -422,7 +389,6 @@ local function centeredLabel(parent, width, o)
 		fit()
 	end
 end
-
 local function addGradient(inst)
 	local gradient = Instance.new("UIGradient")
 	gradient.Rotation = 90
@@ -430,14 +396,11 @@ local function addGradient(inst)
 	gradient.Parent = inst
 	return gradient
 end
-
 local Shadows = {
-	Large = { Blur = 10, Spread = 0, Transparency = 0.3 },    -- window and popup windows
-	PickerKnob = { Blur = 6, Spread = 6, Transparency = 0.5 }, -- colour picker knobs only
+	Large = { Blur = 10, Spread = 0, Transparency = 0.3 },
+	PickerKnob = { Blur = 6, Spread = 6, Transparency = 0.5 },
 }
-
 local ShadowsAvailable = pcall(function() Instance.new("UIShadow"):Destroy() end)
-
 local function addShadow(inst, style)
 	if not ShadowsAvailable then return nil end
 	local preset = Shadows[style]
@@ -449,35 +412,27 @@ local function addShadow(inst, style)
 	shadow.Parent = inst
 	return shadow
 end
-
 local function fire(callback, ...)
 	if callback then task.spawn(callback, ...) end
 end
-
 local function clamp01(n) return math.clamp(n, 0, 1) end
-
 local function isClick(input)
 	return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
 end
-
 local ScreenRef
-
 local function mousePos()
 	local location = UserInputService:GetMouseLocation()
 	if ScreenRef then return location + ScreenRef.AbsolutePosition end
 	return location
 end
-
 local function toLayer(point)
 	return ScreenRef and point - ScreenRef.AbsolutePosition or point
 end
-
 local function inside(frame, point, margin)
 	margin = margin or 0
 	local p, s = frame.AbsolutePosition, frame.AbsoluteSize
 	return point.X >= p.X - margin and point.X <= p.X + s.X + margin and point.Y >= p.Y - margin and point.Y <= p.Y + s.Y + margin
 end
-
 local function beginDrag(onMove, onEnd, onFrame)
 	local last
 	local function job(dt)
@@ -500,10 +455,8 @@ local function beginDrag(onMove, onEnd, onFrame)
 		end
 	end)
 end
-
 local Focus
 local HoverSet = {}
-
 local function isShown(inst)
 	local node = inst
 	while node and node:IsA("GuiObject") do
@@ -512,7 +465,6 @@ local function isShown(inst)
 	end
 	return true
 end
-
 local function covered(inst, point)
 	local win = Focus
 	if not win then return false end
@@ -526,7 +478,6 @@ local function covered(inst, point)
 	if win.Search and win.Search.Open and not inst:IsDescendantOf(win.Search.Overlay) then return true end
 	return false
 end
-
 local function hoverable(inst, onEnter, onLeave)
 	local entered = false
 	local function leave()
@@ -544,7 +495,6 @@ local function hoverable(inst, onEnter, onLeave)
 	inst.MouseLeave:Connect(leave)
 	inst.Destroying:Once(function() HoverSet[inst] = nil end)
 end
-
 function sweepHover()
 	if next(HoverSet) == nil then return end
 	local point = mousePos()
@@ -552,22 +502,14 @@ function sweepHover()
 		if not inside(inst, point) or not isShown(inst) or covered(inst, point) then leave() end
 	end
 end
-
--------------------------------------------------------------------------------
--- Fader: one animated alpha drives every transparency beneath a root
--------------------------------------------------------------------------------
-
 local Fader = {}
 Fader.__index = Fader
-
 local function newFader(root)
 	return setmetatable({ Root = root, Alpha = 1, Entries = nil }, Fader)
 end
-
 local function captureFade(root)
 	local entries = {}
 	local function add(inst, prop)
-		-- A value that's still animating would be restored stale when the fade ends.
 		if NoFade[inst] or (Tracks[inst] and Tracks[inst][prop]) then return end
 		local base = inst[prop]
 		if base < 1 then table.insert(entries, { inst, prop, base }) end
@@ -586,7 +528,6 @@ local function captureFade(root)
 	visit(root)
 	return entries
 end
-
 function Fader:_apply(alpha)
 	local entries = self.Entries
 	if not entries then return end
@@ -594,7 +535,6 @@ function Fader:_apply(alpha)
 		e[1][e[2]] = 1 - (1 - e[3]) * alpha
 	end
 end
-
 function Fader:Show(onDone, preset)
 	if not self.Entries then
 		self.Entries = captureFade(self.Root)
@@ -610,7 +550,6 @@ function Fader:Show(onDone, preset)
 		end,
 	})
 end
-
 function Fader:Hide(onDone, preset)
 	if not self.Entries then
 		self.Entries = captureFade(self.Root)
@@ -626,104 +565,83 @@ function Fader:Hide(onDone, preset)
 		end,
 	})
 end
-
--------------------------------------------------------------------------------
--- Icons: drawn from frames on a 16x16 grid, so no decals have to be uploaded
--- { kind, x, y, w, h, radius, rotation }   kind: f = fill, h = hole, r = ring
--------------------------------------------------------------------------------
-
-local Icons = {
-	target = { { "f", 0.5, 0.5, 15, 15, FULL }, { "h", 3, 3, 10, 10, FULL }, { "f", 4.8, 4.8, 6.4, 6.4, FULL } },
-	bullet = { { "f", 1, 4, 3, 8, 1 }, { "f", 5, 4, 6, 8, 1 }, { "f", 8.2, 5.2, 5.6, 5.6, 1, 45 } },
-	smile = {
-		{ "f", 1, 1, 14, 14, FULL }, { "h", 4.4, 5, 2.6, 2.6, FULL }, { "h", 9, 5, 2.6, 2.6, FULL },
-		{ "h", 4.6, 9.8, 6.8, 2, FULL },
-	},
-	globe = {
-		{ "f", 1, 1, 14, 14, FULL }, { "h", 3, 3.2, 4.4, 3, FULL, -20 }, { "h", 8.2, 8, 4.6, 3.8, FULL, 20 },
-		{ "h", 9.8, 2.8, 2.6, 2, FULL }, { "h", 3.4, 9.6, 2.6, 2.6, FULL },
-	},
-	bomb = { { "f", 1, 4, 11, 11, FULL }, { "f", 9.2, 2.8, 4, 3, 0.5, 45 }, { "f", 12.8, 0.8, 2.4, 2.4, FULL } },
-	file = {
-		{ "f", 3, 1, 10, 14, 1.5 }, { "h", 10.6, -0.8, 4.2, 4.2, 0, 45 }, { "h", 5.5, 7.5, 5, 1.1, 0 },
-		{ "h", 5.5, 10.3, 5, 1.1, 0 },
-	},
-	gear = {
-		{ "f", 6.5, 0.8, 3, 14.4, 0.6, 0 }, { "f", 6.5, 0.8, 3, 14.4, 0.6, 45 }, { "f", 6.5, 0.8, 3, 14.4, 0.6, 90 },
-		{ "f", 6.5, 0.8, 3, 14.4, 0.6, 135 }, { "f", 2.6, 2.6, 10.8, 10.8, FULL }, { "h", 5.6, 5.6, 4.8, 4.8, FULL },
-	},
-	robot = {
-		{ "f", 7.2, 2, 1.6, 3.5, 0 }, { "f", 6.4, 0.5, 3.2, 3.2, FULL }, { "f", 2.2, 5, 11.6, 9.4, 2 },
-		{ "f", 0.2, 8, 1.4, 4, 0.5 }, { "f", 14.4, 8, 1.4, 4, 0.5 }, { "h", 4.6, 7.6, 2.5, 2.5, FULL },
-		{ "h", 8.9, 7.6, 2.5, 2.5, FULL }, { "h", 5.4, 11.4, 5.2, 1.1, 0 },
-	},
-	wrench = {
-		{ "f", 5.6, 4.2, 3.8, 12.6, 1.4, 45 }, { "f", 8.8, 0.8, 6.6, 6.6, FULL },
-		{ "h", 11.4, -1.2, 3.2, 5.8, 0, 45 },
-	},
-	cube = {
-		{ "f", 4, 1.1, 8, 13.8, 0, 0 }, { "f", 4, 1.1, 8, 13.8, 0, 60 }, { "f", 4, 1.1, 8, 13.8, 0, 120 },
-		{ "h", 7.5, 8, 1, 6.6, 0, 0 }, { "h", 4.6, 2.6, 1, 6.8, 0, 120 }, { "h", 10.4, 2.6, 1, 6.8, 0, 60 },
-	},
-	search = { { "r", 2, 2, 9, 9, FULL, 0, 1.7 }, { "f", 9.6, 11.2, 5.6, 2, FULL, 45 } },
-	user = { { "f", 5, 1, 6, 6, FULL }, { "f", 2.5, 8.5, 11, 6.5, 3 } },
-	key = {
-		{ "f", 1, 8.5, 7, 7, FULL }, { "f", 6.2, 5, 9, 2.2, 0.6, -45 }, { "f", 11.2, 4.6, 3.4, 2, 0.4, 45 },
-		{ "h", 3.1, 10.6, 2.8, 2.8, FULL },
-	},
-	grip = { { "f", 5.5, 11.3, 11, 1.5, FULL, -45 }, { "f", 10.2, 12.7, 5.6, 1.5, FULL, -45 } },
-	check = { { "f", 2, 8.4, 6.2, 2, FULL, 45 }, { "f", 5.2, 6.8, 10, 2, FULL, -45 } },
-	layout = { { "f", 0.5, 1, 15, 4.5, 1 }, { "f", 0.5, 6.5, 7, 8.5, 1 }, { "f", 8.5, 6.5, 7, 8.5, 1 } },
-	reset = { { "r", 2.6, 2.6, 10.8, 10.8, FULL, 0, 1.8 }, { "h", 9.5, 0.5, 6, 5.5, 0 }, { "f", 9.2, 1.2, 4.6, 4.6, 0.5, 45 } },
-	logo = (function()
-		local parts = { { "f", 0.6, 0.6, 14.8, 14.8, FULL } }
-		for arm = 0, 2 do
-			for step = 0, 3 do
-				local degrees = arm * 120 + step * 42
-				local angle, radius = math.rad(degrees), 6.3 - step * 1.45
-				local cx, cy = 8 + math.cos(angle) * radius, 8 + math.sin(angle) * radius
-				table.insert(parts, { "h", cx - 2, cy - 0.6, 4, 1.2, FULL, degrees + 118 })
-			end
-		end
-		table.insert(parts, { "h", 7, 7, 2, 2, FULL })
-		return parts
-	end)(),
+local IconAliases = {
+    target = "target",
+    bullet = "circle-dot",
+    smile = "smile",
+    globe = "globe",
+    bomb = "bomb",
+    file = "file",
+    gear = "settings",
+    robot = "bot",
+    wrench = "wrench",
+    cube = "box",
+    search = "search",
+    user = "user",
+    key = "key",
+    grip = "grip",
+    check = "check",
+    layout = "layout-dashboard",
+    reset = "rotate-ccw",
+    logo = "sparkles",
 }
 
 local function makeIcon(parent, name, size, color, hole, props)
-	props = props or {}
-	local root = new("Frame", { Name = "Icon", Size = Offset(size, size), Position = props.Position, AnchorPoint = props.AnchorPoint, ZIndex = props.ZIndex }, parent)
-	local icon = { Root = root, Parts = {} }
-	if type(name) == "string" and string.find(name, "rbxasset", 1, true) then
-		local image = new("ImageLabel", { Size = Dim2(1, 0, 1, 0), Image = name }, root)
-		bind(image, "ImageColor3", color)
-		table.insert(icon.Parts, image)
-	else
-		local scale = size / 16
-		for _, part in Icons[name] or Icons.cube do
-			local kind, x, y, w, h, radius, rotation, thickness = table.unpack(part, 1, 8)
-			local frame = new("Frame", {
-				Position = UDim2.fromScale(x / 16, y / 16), Size = UDim2.fromScale(w / 16, h / 16),
-				Rotation = rotation or 0, Radius = radius and radius > 0 and (radius >= FULL and FULL or math.max(1, round(radius * scale))) or nil,
-			}, root)
-			if kind == "r" then
-				local stroke = new("UIStroke", { Thickness = (thickness or 1.5) * scale }, frame)
-				bind(stroke, "Color", color)
-				table.insert(icon.Parts, stroke)
-			else
-				frame.BackgroundTransparency = 0
-				bind(frame, "BackgroundColor3", kind == "h" and hole or color)
-				table.insert(icon.Parts, frame)
-			end
-		end
-	end
-	function icon.Update(preset)
-		for _, part in icon.Parts do refresh(part, preset) end
-	end
-	return icon
+    props = props or {}
+    local root = new("Frame", {
+        Name = "Icon",
+        Size = Offset(size, size),
+        Position = props.Position,
+        AnchorPoint = props.AnchorPoint,
+        ZIndex = props.ZIndex,
+        BackgroundTransparency = 1,
+    }, parent)
+
+    local icon = { Root = root, Parts = {} }
+    local image
+
+    if type(name) == "string" and string.find(name, "rbxasset", 1, true) then
+        image = new("ImageLabel", {
+            Name = "IconImage",
+            Size = Dim2(1, 0, 1, 0),
+            Image = name,
+            BackgroundTransparency = 1,
+            ZIndex = props.ZIndex,
+        }, root)
+    else
+        local iconName = IconAliases[name] or name or "box"
+        local data = Lucide48 and Lucide48[iconName]
+        if not data then
+            iconName = "box"
+            data = Lucide48 and Lucide48[iconName]
+        end
+        if not data or type(data[1]) ~= "number" or type(data[2]) ~= "table" or type(data[3]) ~= "table" then
+            error("Lucide icon data is missing or invalid: " .. tostring(iconName), 2)
+        end
+        image = new("ImageLabel", {
+            Name = "IconImage",
+            Size = Dim2(1, 0, 1, 0),
+            BackgroundTransparency = 1,
+            Image = "rbxassetid://" .. tostring(data[1]),
+            ImageRectSize = Vec2(data[2][1], data[2][2]),
+            ImageRectOffset = Vec2(data[3][1], data[3][2]),
+            ImageColor3 = resolve(color),
+            ZIndex = props.ZIndex,
+        }, root)
+    end
+
+    bind(image, "ImageColor3", color)
+    table.insert(icon.Parts, image)
+
+    function icon.Update(preset)
+        for _, part in icon.Parts do
+            refresh(part, preset)
+        end
+    end
+
+    return icon
 end
 
--- Hover and press colours resolved through the theme, so a theme change can't strand a stale colour.
 local function interactive(target, base, hover, press, handle)
 	local state = { Hover = false, Press = false }
 	local source = handle or target
@@ -739,19 +657,12 @@ local function interactive(target, base, hover, press, handle)
 	end
 	return state
 end
-
--------------------------------------------------------------------------------
--- Classes
--------------------------------------------------------------------------------
-
 local Window, Tab, Section, Column = {}, {}, {}, {}
 Window.__index, Tab.__index, Section.__index, Column.__index = Window, Tab, Section, Column
-
 local function formatNumber(value, decimals)
 	if decimals and decimals > 0 then return string.format("%." .. decimals .. "f", value) end
 	return tostring(floor(value + 0.5))
 end
-
 local function keyName(key)
 	if key == nil then return "-" end
 	local short = {
@@ -761,7 +672,6 @@ local function keyName(key)
 	}
 	return short[key.Name] or key.Name
 end
-
 local function makeChip(parent, text, anchorRight, outerHeight)
 	local height = (outerHeight or Metrics.ChipH) - 2
 	local chip = new("Frame", {
@@ -772,8 +682,6 @@ local function makeChip(parent, text, anchorRight, outerHeight)
 	local caption = label(chip, { Fg = "InactiveText", Text = text, TextSize = 11, X = 4, RowH = height })
 	return chip, caption
 end
-
--- Sizes a chip around its text. Widths given to onFit are outer widths, borders included.
 local function fitChip(chip, text, minimum, onFit)
 	local height = chip.Size.Y.Offset
 	local function apply(bounds)
@@ -788,8 +696,6 @@ local function fitChip(chip, text, minimum, onFit)
 	fit()
 	return apply, fit
 end
-
--- Click a slider amount to type a value; Enter or clicking away commits, anything non-numeric reverts.
 local function makeEditable(chip, text, read, write, apply, fit)
 	local height = chip.Size.Y.Offset
 	local hit = new("TextButton", { Size = Dim2(1, 0, 1, 0), ZIndex = 2 }, chip)
@@ -823,11 +729,6 @@ local function makeEditable(chip, text, read, write, apply, fit)
 		fit()
 	end)
 end
-
--------------------------------------------------------------------------------
--- Column
--------------------------------------------------------------------------------
-
 function Column:Layout(animated)
 	local y = 0
 	for _, section in self.Sections do
@@ -841,22 +742,14 @@ function Column:Layout(animated)
 	self.Scroll.CanvasSize = Offset(0, self.ContentH)
 	self:ClampScroll()
 end
-
 function Column:ClampScroll()
-	-- Uses the window's own height so it's right on the same frame as a resize.
 	self.Target = math.clamp(self.Target, 0, math.max(0, self.ContentH - (self.Tab.Window.Height - Metrics.Pad * 2)))
 end
-
 function Column:ScrollTo(y)
 	self.Target = y
 	self:ClampScroll()
 	animate(self.Scroll, "CanvasPosition", Vec2(0, self.Target), "Soft")
 end
-
--------------------------------------------------------------------------------
--- Section
--------------------------------------------------------------------------------
-
 function Section:Layout(animated)
 	local y, any = Metrics.Pad, false
 	for _, item in self.Items do
@@ -873,7 +766,6 @@ function Section:Layout(animated)
 	if not self.Dragging then place(self.Root, "Size", Dim2(1, 0, 0, self.TotalH), animated) end
 	if self.Column then self.Column:Layout(animated) end
 end
-
 function Section:_item(height, kind, name, indexed)
 	local frame = new("Frame", { Size = Dim2(1, 0, 0, height) }, self.Body)
 	local item = { Frame = frame, Height = height, Kind = kind, Name = name, Section = self, Slots = {}, Visible = true, Y = 0 }
@@ -882,7 +774,6 @@ function Section:_item(height, kind, name, indexed)
 	self:Layout(false)
 	return item
 end
-
 local function layoutSlots(item)
 	local x = 0
 	for _, slot in item.Slots do
@@ -892,7 +783,6 @@ local function layoutSlots(item)
 	end
 	if item.Label then item.Label.Size = Dim2(1, -(x + Metrics.Gap), 0, Metrics.Row) end
 end
-
 local function addSlot(item, frame, width, height, gap)
 	local slot = { Frame = frame, Width = width, Height = height, Gap = #item.Slots == 0 and 0 or gap }
 	frame.AnchorPoint = Vec2(1, 0)
@@ -900,7 +790,6 @@ local function addSlot(item, frame, width, height, gap)
 	layoutSlots(item)
 	return slot
 end
-
 local function attachKeybind(section, item, options)
 	local win = section.Window
 	local object = {
@@ -938,7 +827,6 @@ local function attachKeybind(section, item, options)
 	table.insert(win.Binds, object)
 	return object
 end
-
 local function attachColor(section, item, options)
 	local win = section.Window
 	local color = {
@@ -962,7 +850,6 @@ local function attachColor(section, item, options)
 	table.insert(win.Colors, color)
 	return color
 end
-
 local function addInlineControls(section, item, options, name)
 	local keybind, color
 	if options.Color then
@@ -973,8 +860,6 @@ local function addInlineControls(section, item, options, name)
 	end
 	return keybind, color
 end
-
--- Every element joins configs automatically under Tab/Section/Name unless NoSave is set.
 local function register(section, object, options, item)
 	local win = section.Window
 	win.FlagOwners[item] = object
@@ -989,7 +874,6 @@ local function register(section, object, options, item)
 	object.Flag = flag
 	return flag
 end
-
 function Section:Toggle(options)
 	local win, name = self.Window, options.Name
 	local item = self:_item(Metrics.Row, "Toggle", name)
@@ -1014,7 +898,6 @@ function Section:Toggle(options)
 		Size = Offset(Metrics.ToggleKnob, Metrics.ToggleKnob), Radius = FULL,
 	}, track)
 	addSlot(item, track, Metrics.ToggleW, Metrics.ToggleH, 0)
-
 	local function render(animated)
 		local x = toggle.Value and Metrics.ToggleW - 2 - Metrics.ToggleKnob - 2 or 2
 		place(knob, "Position", Offset(x, 2), animated, "Knob")
@@ -1024,7 +907,6 @@ function Section:Toggle(options)
 	local function syncHotkey()
 		if toggle.Keybind then win:SetHotkeyActive(toggle.Keybind, toggle.Value) end
 	end
-
 	function toggle:Set(value, silent)
 		value = value == true
 		if value == toggle.Value then return end
@@ -1033,7 +915,6 @@ function Section:Toggle(options)
 		syncHotkey()
 		if not silent then fire(toggle.Callback, value) end
 	end
-
 	hoverable(hit, function()
 		hovering = true
 		refresh(text)
@@ -1042,7 +923,6 @@ function Section:Toggle(options)
 		refresh(text)
 	end)
 	hit.MouseButton1Click:Connect(function() toggle:Set(not toggle.Value) end)
-
 	local hotkeyName = options.KeybindName or (name == "Enabled" and self.Name) or name
 	options.KeybindName = hotkeyName
 	toggle.Keybind, toggle.Color = addInlineControls(self, item, options, hotkeyName)
@@ -1062,7 +942,6 @@ function Section:Toggle(options)
 	if flag and toggle.Color then win.Flags[flag .. "/Color"] = toggle.Color end
 	return toggle
 end
-
 function Section:Label(options)
 	local name = options.Name or options.Text
 	local item = self:_item(Metrics.Row, "Label", name, false)
@@ -1073,13 +952,11 @@ function Section:Label(options)
 	object.Keybind, object.Color = addInlineControls(self, item, options, name)
 	return object
 end
-
 function Section:Divider()
 	local item = self:_item(Metrics.DividerH, "Divider", nil, false)
 	new("Frame", { Bg = "Element", Position = Offset(1, 1), Size = Dim2(1, -2, 1, -2), Radius = FULL, Border = "Outline" }, item.Frame)
 	return item
 end
-
 function Section:Keybind(options)
 	local item = self:_item(Metrics.Row, "Keybind", options.Name)
 	item.Label = label(item.Frame, { Text = options.Name, Truncate = Enum.TextTruncate.AtEnd })
@@ -1088,7 +965,6 @@ function Section:Keybind(options)
 	register(self, object, options, item)
 	return object
 end
-
 function Section:Colorpicker(options)
 	local item = self:_item(Metrics.Row, "Colorpicker", options.Name, options.Indexed)
 	item.Label = label(item.Frame, { Text = options.Name, Truncate = Enum.TextTruncate.AtEnd })
@@ -1097,11 +973,9 @@ function Section:Colorpicker(options)
 	register(self, object, options, item)
 	return object
 end
-
 local function trackWidth(win)
 	return win.ColumnW - Metrics.Pad * 2 - 2
 end
-
 local function makeTrack(parent)
 	local track = new("Frame", {
 		Bg = "Element", Position = Offset(1, Metrics.TrackY + 1), Size = Dim2(1, -2, 0, Metrics.TrackH - 2),
@@ -1113,25 +987,19 @@ local function makeTrack(parent)
 	local hit = new("TextButton", { Position = Offset(-4, Metrics.Row), Size = Dim2(1, 8, 0, Metrics.Row + 1), ZIndex = 4 }, parent)
 	return track, fill, hit
 end
-
 local function makeKnob(track)
 	return new("Frame", { Name = "Knob", Bg = "Text", Size = Offset(Metrics.Knob, Metrics.Knob), Radius = FULL, ZIndex = 3 }, track)
 end
-
 local function knobPixels(alpha, width)
 	return round(Metrics.TrackInset + alpha * (width - Metrics.TrackInset * 2))
 end
-
--- Pixel positions keep the knob centred exactly: the same overhang above and below the track.
 local function placeKnob(knob, pixels, animated)
 	place(knob, "Position", Offset(pixels - floor(Metrics.Knob / 2), floor((Metrics.TrackH - 2 - Metrics.Knob) / 2)), animated, "Follow")
 end
-
 local function alphaAt(track, point)
 	local inset = Metrics.TrackInset
 	return clamp01((point.X - track.AbsolutePosition.X - inset) / (track.AbsoluteSize.X - inset * 2))
 end
-
 function Section:Slider(options)
 	local item = self:_item(Metrics.SliderH, "Slider", options.Name)
 	local caption = label(item.Frame, { Text = options.Name, Truncate = Enum.TextTruncate.AtEnd })
@@ -1143,14 +1011,12 @@ function Section:Slider(options)
 	local apply, fit = fitChip(chip, chipText, 24, function(width) caption.Size = Dim2(1, -(width + Metrics.Gap), 0, Metrics.Row) end)
 	local track, fill, hit = makeTrack(item.Frame)
 	local knob = makeKnob(track)
-
 	local function render(animated)
 		local alpha = maximum == minimum and 0 or (slider.Value - minimum) / (maximum - minimum)
 		local pixels = knobPixels(alpha, trackWidth(self.Window))
 		placeKnob(knob, pixels, animated)
 		place(fill, "Size", Dim2(0, pixels, 1, 0), animated, "Follow")
 	end
-
 	function slider:Set(value, silent, animated)
 		local step = 10 ^ -decimals
 		value = math.clamp(floor(value / step + 0.5) * step, minimum, maximum)
@@ -1160,9 +1026,7 @@ function Section:Slider(options)
 		render(animated ~= false)
 		if changed and not silent then fire(slider.Callback, value) end
 	end
-
 	makeEditable(chip, chipText, function() return formatNumber(slider.Value, decimals) end, function(number) slider:Set(number) end, apply, fit)
-
 	local function fromMouse(point)
 		slider:Set(minimum + (maximum - minimum) * alphaAt(track, point))
 	end
@@ -1171,13 +1035,11 @@ function Section:Slider(options)
 		fromMouse(mousePos())
 		beginDrag(fromMouse)
 	end)
-
 	table.insert(self.Window.ResizeJobs, function() render(false) end)
 	slider:Set(options.Default or minimum, true, false)
 	register(self, slider, options, item)
 	return slider
 end
-
 function Section:RangeSlider(options)
 	local item = self:_item(Metrics.SliderH, "Range Slider", options.Name)
 	local caption = label(item.Frame, { Text = options.Name, Truncate = Enum.TextTruncate.AtEnd })
@@ -1197,9 +1059,7 @@ function Section:RangeSlider(options)
 	local applyLow, fitLow = fitChip(lowChip, lowText, 24, function(width) lowWidth = width; layoutChips() end)
 	local track, fill, hit = makeTrack(item.Frame)
 	local lowKnob, highKnob = makeKnob(track), makeKnob(track)
-
 	local function alphaOf(value) return (value - minimum) / (maximum - minimum) end
-
 	local function render(animated)
 		local width = trackWidth(self.Window)
 		local low, high = knobPixels(alphaOf(range.Value[1]), width), knobPixels(alphaOf(range.Value[2]), width)
@@ -1208,7 +1068,6 @@ function Section:RangeSlider(options)
 		place(fill, "Position", Dim2(0, low, 0, 0), animated, "Follow")
 		place(fill, "Size", Dim2(0, high - low, 1, 0), animated, "Follow")
 	end
-
 	function range:Set(value, silent, animated)
 		range.Value = { math.min(value[1], value[2]), math.max(value[1], value[2]) }
 		setText(lowText, formatNumber(range.Value[1], decimals) .. suffix)
@@ -1216,19 +1075,16 @@ function Section:RangeSlider(options)
 		render(animated ~= false)
 		if not silent then fire(range.Callback, range.Value) end
 	end
-
 	local function snapped(value)
 		local step = 10 ^ -decimals
 		return math.clamp(floor(value / step + 0.5) * step, minimum, maximum)
 	end
-
 	makeEditable(lowChip, lowText, function() return formatNumber(range.Value[1], decimals) end, function(number)
 		range:Set({ math.min(snapped(number), range.Value[2]), range.Value[2] })
 	end, applyLow, fitLow)
 	makeEditable(highChip, highText, function() return formatNumber(range.Value[2], decimals) end, function(number)
 		range:Set({ range.Value[1], math.max(snapped(number), range.Value[1]) })
 	end, applyHigh, fitHigh)
-
 	local active = 1
 	local function valueAt(point)
 		return snapped(minimum + (maximum - minimum) * alphaAt(track, point))
@@ -1250,14 +1106,11 @@ function Section:RangeSlider(options)
 		fromMouse(point)
 		beginDrag(fromMouse)
 	end)
-
 	table.insert(self.Window.ResizeJobs, function() render(false) end)
 	range:Set(range.Value, true, false)
 	register(self, range, options, item)
 	return range
 end
-
--- The option list is its own floating panel above the UI, so opening it never moves the section.
 local function buildDropdown(win, parent, options)
 	local dropdown = {
 		Options = options.Options or {}, Multi = options.Multi == true, Open = false,
@@ -1266,7 +1119,6 @@ local function buildDropdown(win, parent, options)
 	if options.Multi and options.Default then
 		for _, value in options.Default do dropdown.Value[value] = true end
 	end
-
 	local input = new("TextButton", {
 		Position = Offset(1, (options.Y or 0) + 1), Size = Dim2(1, -2, 0, Metrics.InputH - 2), Radius = Metrics.Radius, BackgroundTransparency = 0,
 	}, parent)
@@ -1276,7 +1128,6 @@ local function buildDropdown(win, parent, options)
 	bind(stroke, "Color", function() return dropdown.Open and Current.Accent or Current.Outline end)
 	local value = label(input, { Fg = "InactiveText", TextSize = 13, X = 7, RowH = Metrics.InputH - 2, Right = 28, Truncate = Enum.TextTruncate.AtEnd })
 	makeIcon(input, "layout", 14, "InactiveText", "Element", { AnchorPoint = Vec2(1, 0), Position = Dim2(1, -5, 0, 5) })
-
 	local panel = new("TextButton", { Bg = "Background", BackgroundTransparency = 1, Radius = Metrics.Radius, Visible = false, Size = Offset(10, 0) }, win.Dropdowns)
 	local panelStroke = new("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Thickness = 1, Transparency = 1 }, panel)
 	bind(panelStroke, "Color", "Outline")
@@ -1284,12 +1135,10 @@ local function buildDropdown(win, parent, options)
 	local rows, panelH, flipped = {}, 0, false
 	local emptyText = label(panel, { Fg = "InactiveText", Text = options.Empty or "No options", TextSize = 13, X = 9, RowH = Metrics.ListRowH, Right = 8, TextTransparency = 1 })
 	dropdown.Reveal = 0
-
 	local function isSelected(option)
 		if dropdown.Multi then return dropdown.Value[option] == true end
 		return dropdown.Value == option
 	end
-
 	local function caption()
 		if not dropdown.Multi then return dropdown.Value and tostring(dropdown.Value) or "None" end
 		local names = {}
@@ -1298,16 +1147,12 @@ local function buildDropdown(win, parent, options)
 		end
 		return #names > 0 and table.concat(names, ", ") or "None"
 	end
-
-	-- Selection, hover and the panel's reveal are separate numbers combined on every write.
-	-- Nothing stores a transparency to restore later, so interrupted animations can't leave stale rows.
 	local function applyRow(row)
 		local reveal = dropdown.Reveal
 		row.Button.BackgroundTransparency = 1 - math.max(row.Sel, row.Hov) * reveal
 		row.Bar.BackgroundTransparency = 1 - row.Sel * reveal
 		row.Text.TextTransparency = 1 - reveal
 	end
-
 	local function applyReveal()
 		local reveal = dropdown.Reveal
 		panel.BackgroundTransparency = 1 - reveal
@@ -1315,7 +1160,6 @@ local function buildDropdown(win, parent, options)
 		emptyText.TextTransparency = 1 - reveal
 		for _, row in rows do applyRow(row) end
 	end
-
 	local function paint(animated)
 		local preset = animated and "Fast" or false
 		for _, row in rows do
@@ -1332,7 +1176,6 @@ local function buildDropdown(win, parent, options)
 		end
 		setText(value, caption())
 	end
-
 	local function rebuild()
 		for _, row in rows do row.Button:Destroy() end
 		rows = {}
@@ -1376,12 +1219,9 @@ local function buildDropdown(win, parent, options)
 		emptyText.Visible = count == 0
 		paint(false)
 	end
-
 	local function measure()
 		panelH = math.clamp(#dropdown.Options, 1, options.MaxRows or 10) * Metrics.ListRowH
 	end
-
-	-- Called each frame while open, so the panel stays attached while the page scrolls or the window moves.
 	local function follow()
 		local p, s = input.AbsolutePosition, input.AbsoluteSize
 		local screen = win.Screen.AbsolutePosition.Y + win.Screen.AbsoluteSize.Y
@@ -1391,7 +1231,6 @@ local function buildDropdown(win, parent, options)
 		panel.Position = Offset(goal.X, goal.Y)
 	end
 	dropdown.Follow = follow
-
 	function dropdown:Toggle(open)
 		if open == nil then open = not dropdown.Open end
 		if open == dropdown.Open then return end
@@ -1424,7 +1263,6 @@ local function buildDropdown(win, parent, options)
 			})
 		end
 	end
-
 	function dropdown:Set(newValue, silent)
 		if dropdown.Multi then
 			dropdown.Value = {}
@@ -1435,7 +1273,6 @@ local function buildDropdown(win, parent, options)
 		paint(true)
 		if not silent then fire(dropdown.Callback, dropdown.Multi and dropdown.Value or newValue) end
 	end
-
 	function dropdown:SetOptions(newOptions)
 		dropdown.Options = newOptions
 		rebuild()
@@ -1444,17 +1281,14 @@ local function buildDropdown(win, parent, options)
 			panel.Size = Offset(input.AbsoluteSize.X, panelH)
 		end
 	end
-
 	dropdown.Input, dropdown.Panel = input, panel
 	input.MouseButton1Click:Connect(function()
-		-- The press that closes an open list must not reopen it on release.
 		if win.DropdownClosedBy == input and os.clock() - win.DropdownClosedAt < 0.25 then return end
 		dropdown:Toggle()
 	end)
 	rebuild()
 	return dropdown
 end
-
 function Section:Dropdown(options)
 	local item = self:_item(Metrics.DropdownH, "Dropdown", options.Name)
 	label(item.Frame, { Text = options.Name, Truncate = Enum.TextTruncate.AtEnd })
@@ -1464,7 +1298,6 @@ function Section:Dropdown(options)
 	register(self, dropdown, options, item)
 	return dropdown
 end
-
 function Section:Button(options)
 	local item = self:_item(Metrics.ButtonH, "Button", options.Name)
 	local win = self.Window
@@ -1477,7 +1310,6 @@ function Section:Button(options)
 	button.MouseButton1Click:Connect(function() fire(object.Callback) end)
 	return object
 end
-
 function Section:Textbox(options)
 	local item = self:_item(Metrics.InputH, "Textbox", options.Name or options.Placeholder)
 	local frame = new("Frame", { Bg = "Element", Position = Offset(1, 1), Size = Dim2(1, -2, 0, Metrics.InputH - 2), Radius = Metrics.Radius, Border = "Outline" }, item.Frame)
@@ -1505,7 +1337,6 @@ function Section:Textbox(options)
 	register(self, object, options, item)
 	return object
 end
-
 function Section:Listbox(options)
 	local height = options.Height or 177
 	local item = self:_item(height, "Listbox", options.Name, false)
@@ -1516,7 +1347,6 @@ function Section:Listbox(options)
 	local listbox = { Options = {}, Value = nil, Item = item, Callback = options.Callback }
 	local rows = {}
 	local emptyText = label(frame, { Fg = "InactiveText", Text = options.Empty or "Nothing here yet", TextSize = 13, X = 10, Y = 2, RowH = Metrics.ListRowH, Right = 8 })
-
 	local function paint(animated)
 		local preset = animated and "Fast" or false
 		for _, row in rows do
@@ -1526,13 +1356,11 @@ function Section:Listbox(options)
 			place(row.Bar, "BackgroundTransparency", selected and 0 or 1, animated, "Fast")
 		end
 	end
-
 	function listbox:Set(value, silent)
 		listbox.Value = value
 		paint(true)
 		if not silent then fire(listbox.Callback, value) end
 	end
-
 	function listbox:SetOptions(optionsList)
 		for _, row in rows do row.Button:Destroy() end
 		rows, listbox.Options = {}, optionsList
@@ -1557,22 +1385,18 @@ function Section:Listbox(options)
 		emptyText.Visible = #optionsList == 0
 		paint(false)
 	end
-
 	listbox:SetOptions(options.Options or {})
 	return listbox
 end
-
 function Section:_beginDrag()
 	if self.Dropping then return end
 	local win, start = self.Window, mousePos()
 	local grab = start - self.Root.AbsolutePosition
 	local stroke = self.Card:FindFirstChildOfClass("UIStroke")
 	local lifted, ghost, ghostFader = false, nil, nil
-
 	local function slotPosition(column)
 		return column.Scroll.AbsolutePosition + Vec2(0, self.Y - column.Scroll.CanvasPosition.Y)
 	end
-
 	local function targetFor(point)
 		local page = self.Tab
 		local left, right = page.Columns[1], page.Columns[2]
@@ -1583,14 +1407,12 @@ function Section:_beginDrag()
 		for position, other in column.Sections do
 			if other ~= self then
 				local middle = column.Scroll.AbsolutePosition.Y - column.Scroll.CanvasPosition.Y + other.Y + other.TotalH / 2
-				-- A dead zone either side of each midpoint stops sections trading places repeatedly.
 				local bias = (current and position < current) and -14 or 14
 				if point.Y > middle + bias then index += 1 end
 			end
 		end
 		return column, index
 	end
-
 	local function lift()
 		lifted = true
 		self.Dragging = true
@@ -1609,7 +1431,6 @@ function Section:_beginDrag()
 		ghost.Visible = false
 		ghostFader:Show(nil, "Fast")
 	end
-
 	local function move(point)
 		if not lifted then
 			if (point - start).Magnitude < 5 then return end
@@ -1628,10 +1449,8 @@ function Section:_beginDrag()
 			column:Layout(true)
 		end
 	end
-
 	local function frame(point)
 		if not lifted then return end
-		-- Scroll the column while the pointer rests near its top or bottom edge.
 		local column = self.Column
 		local scroll = column.Scroll
 		local top, bottom = scroll.AbsolutePosition.Y, scroll.AbsolutePosition.Y + scroll.AbsoluteSize.Y
@@ -1642,7 +1461,6 @@ function Section:_beginDrag()
 		local slot = toLayer(slotPosition(column))
 		animate(ghost, "Position", Offset(slot.X, slot.Y), "Smooth")
 	end
-
 	beginDrag(move, function()
 		if not lifted then return end
 		local column = self.Column
@@ -1663,11 +1481,6 @@ function Section:_beginDrag()
 		})
 	end, frame)
 end
-
--------------------------------------------------------------------------------
--- Tab
--------------------------------------------------------------------------------
-
 function Tab:Section(options)
 	local win = self.Window
 	local column = self.Columns[options.Side or 1]
@@ -1700,11 +1513,6 @@ function Tab:Section(options)
 	section:Layout(false)
 	return section
 end
-
--------------------------------------------------------------------------------
--- Window
--------------------------------------------------------------------------------
-
 local function guiParent(screen)
 	local ok = false
 	if typeof(gethui) == "function" then
@@ -1717,19 +1525,16 @@ local function guiParent(screen)
 		screen.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	end
 end
-
 function Window:Category(name)
 	local y = self.SidebarY + (self.SidebarHasTabs and Metrics.TabToCategory or 0)
 	label(self.Sidebar, { Fg = "InactiveText", Text = name, TextSize = 9, X = Metrics.Pad, RowH = 12, Y = y - 6, W = 120 })
 	self.SidebarY = y
 	self.SidebarAfterCategory = true
 end
-
 function Window:Tab(options)
 	local y = self.SidebarY + (self.SidebarAfterCategory and Metrics.CategoryToTab or Metrics.TabPitch)
 	self.SidebarAfterCategory, self.SidebarHasTabs = false, true
 	self.SidebarY = y
-
 	local tab = setmetatable({ Window = self, Name = options.Name, Y = y - Metrics.TabH / 2 }, Tab)
 	local button = new("TextButton", { Position = Offset(Metrics.Pad, tab.Y), Size = Offset(Metrics.TabW, Metrics.TabH), ZIndex = 2 }, self.Sidebar)
 	tab.Button = button
@@ -1740,7 +1545,6 @@ function Window:Tab(options)
 	tab.Icon = makeIcon(button, options.Icon or "cube", 16, color, hole, { Position = Offset(6, 6) })
 	tab.Label = label(button, { Text = options.Name, X = 33, TextSize = 13, RowH = Metrics.TabH, Fg = color, Right = 6, Truncate = Enum.TextTruncate.AtEnd })
 	tab.LabelY = tab.Label.Position.Y.Offset
-
 	tab.Page = new("Frame", { Name = options.Name, Size = Dim2(1, 0, 1, 0), Visible = false }, self.Pages)
 	tab.Columns = {}
 	for index = 1, 2 do
@@ -1760,7 +1564,6 @@ function Window:Tab(options)
 		table.insert(self.Columns, column)
 		tab.Columns[index] = column
 	end
-
 	local function paint()
 		tab.Icon.Update()
 		refresh(tab.Label)
@@ -1773,7 +1576,6 @@ function Window:Tab(options)
 	if not self.CurrentTab then self:SelectTab(tab, true) end
 	return tab
 end
-
 function Window:SelectTab(tab, instant)
 	if self.CurrentTab == tab then return end
 	local previous = self.CurrentTab
@@ -1794,7 +1596,6 @@ function Window:SelectTab(tab, instant)
 		animate(tab.Page, "Position", Offset(0, 0), "Soft")
 	end
 end
-
 function Window:SetHotkeyActive(object, active)
 	local entry = self.HotkeyEntries[object]
 	local shouldShow = active and object.Key ~= nil
@@ -1827,7 +1628,6 @@ function Window:SetHotkeyActive(object, active)
 		animate(self.HotkeyEntries[key].Frame, "Position", Offset(1, 33 * index + 1), "Settle")
 	end
 end
-
 function Window:Notify(options)
 	if type(options) == "string" then options = { Text = options } end
 	local frame = new("Frame", { Bg = "Background", Size = Offset(60, 28), Radius = Metrics.FloatRadius, Border = "Outline", Visible = false }, self.Notifications)
@@ -1859,17 +1659,14 @@ function Window:Notify(options)
 	end
 	stack()
 	entry.Fader:Show()
-	-- Rapid actions shouldn't bury the screen.
 	if #self.NotifyStack > 6 then self.NotifyStack[#self.NotifyStack].Dismiss() end
 	task.delay(options.Duration or 3, entry.Dismiss)
 end
-
 function Window:ApplyTheme(name, silent)
 	local theme = Themes[name]
 	if not theme then return end
 	for key, value in theme do Current[key] = value end
 	self.ThemeName = name
-	-- Off-screen pages take the new colours immediately, so only what's visible animates.
 	local hidden = {}
 	for _, tab in self.Tabs do
 		if tab ~= self.CurrentTab then
@@ -1880,13 +1677,10 @@ function Window:ApplyTheme(name, silent)
 	for _, row in self.ThemeRows do row.Color:Set(Current[row.Key], nil, true) end
 	if not silent then self:Notify(('Applied "%s" theme.'):format(name)) end
 end
-
--- Dragging a theme colour would otherwise repaint hundreds of instances per mouse movement.
 function Window:SetThemeColor(key, color)
 	Current[key] = color
 	self.PendingThemeKeys[key] = true
 end
-
 function Window:_flushThemeColors(dt)
 	self.ThemeClock += dt
 	if next(self.PendingThemeKeys) == nil or self.ThemeClock < 1 / 30 then return end
@@ -1900,28 +1694,23 @@ function Window:_flushThemeColors(dt)
 	end
 	for inst in Dynamic do refresh(inst, false) end
 end
-
 function Window:SetCasing(name, silent)
 	Casing = name
 	applyTextSettings()
 	if not silent then self:Notify(('Set casing to "%s".'):format(name)) end
 end
-
 function Window:SetFont(name)
 	FontFamily = Fonts[name] or name
 	applyTextSettings()
 end
-
 function Window:SetTextWeight(name)
 	BodyWeight = Enum.FontWeight[name]
 	applyTextSettings()
 end
-
 function Window:CloseFloating()
 	if self.OpenDropdown then self.OpenDropdown:Toggle(false) end
 	self:ClosePopup()
 end
-
 function Window:ClosePopup()
 	local popup = self.ActivePopup
 	if not popup then return end
@@ -1932,7 +1721,6 @@ function Window:ClosePopup()
 	animate(popup.Frame, "Position", Offset(position.X.Offset, position.Y.Offset - 4), "Fast")
 	popup.Fader:Hide()
 end
-
 function Window:_openPopup(popup, anchor, absolute)
 	if self.LastPopupAnchor == anchor and os.clock() - self.LastPopupTime < 0.2 then return false end
 	self:ClosePopup()
@@ -1947,7 +1735,6 @@ function Window:_openPopup(popup, anchor, absolute)
 	self.ActivePopup = popup
 	return true
 end
-
 function Window:OpenKeybindMenu(chip, object)
 	local menu = self.KeybindMenu
 	menu.Target = object
@@ -1955,7 +1742,6 @@ function Window:OpenKeybindMenu(chip, object)
 	local p, s = chip.AbsolutePosition, chip.AbsoluteSize
 	self:_openPopup(menu, chip, Vec2(p.X, p.Y + s.Y + Metrics.Gap))
 end
-
 function Window:OpenPicker(swatch, color)
 	local picker = self.Picker
 	if self.LastPopupAnchor == swatch and os.clock() - self.LastPopupTime < 0.2 then return end
@@ -1964,7 +1750,6 @@ function Window:OpenPicker(swatch, color)
 	picker.Sync()
 	self:_openPopup(picker, swatch, Vec2(p.X - 8, p.Y + s.Y + Metrics.Pad))
 end
-
 function Window:_clamped(target, x, y)
 	local screen, size, anchor = self.Screen.AbsoluteSize, target.AbsoluteSize, target.AnchorPoint
 	local keep = math.min(60, size.X)
@@ -1972,23 +1757,17 @@ function Window:_clamped(target, x, y)
 	local top = math.clamp(y - anchor.Y * size.Y, 0, math.max(0, screen.Y - 30))
 	return Offset(round(left + anchor.X * size.X), round(top + anchor.Y * size.Y))
 end
-
 function Window:_modalPosition(offsetY)
 	return Offset(floor((self.Width - 420) / 2), floor((self.Height - 340) / 2) + offsetY)
 end
-
--- Sizes stay even so a centre anchor still lands on whole pixels.
 local function evenClamp(value, minimum, maximum)
 	local clamped = math.clamp(floor(value), minimum, math.max(minimum, maximum))
 	return clamped - clamped % 2
 end
-
--- The tab list and search box must both fit, however many tabs were added.
 function Window:_minHeight()
 	local needed = math.ceil(self.SidebarY + Metrics.TabH / 2 + Metrics.Gap + Metrics.SearchH + Metrics.Pad)
 	return evenClamp(math.max(self.MinSize.Y, needed + needed % 2), 0, math.huge)
 end
-
 function Window:_applySize(width, height)
 	self.Width, self.Height = width, height
 	self.ColumnW = (width - Metrics.ContentX - Metrics.Pad * 3) / 2
@@ -2009,8 +1788,6 @@ function Window:_applySize(width, height)
 	for _, job in self.ResizeJobs do job() end
 	if self.Search and not self.Search.Open then self.Search.Modal.Position = self:_modalPosition(0) end
 end
-
--- Resizes from code, keeping the window's top-left corner where it is.
 function Window:SetSize(width, height)
 	width = evenClamp(width, self.MinSize.X, math.huge)
 	height = evenClamp(height, self:_minHeight(), math.huge)
@@ -2019,7 +1796,6 @@ function Window:SetSize(width, height)
 	self.Moved[self.Holder] = true
 	self:_applySize(width, height)
 end
-
 function Window:_beginResize(axisX, axisY, onEnd)
 	if self.Search.Open then return end
 	self:CloseFloating()
@@ -2037,7 +1813,6 @@ function Window:_beginResize(axisX, axisY, onEnd)
 		self:_applySize(width, height)
 	end, onEnd)
 end
-
 function Window:_buildResize()
 	local hovering, resizing = 0, false
 	local color = function() return (hovering > 0 or resizing) and Current.InactiveText or Current.Outline end
@@ -2059,7 +1834,6 @@ function Window:_buildResize()
 	handle("ResizeBottom", Dim2(0, 12, 1, 3), Dim2(1, -30, 0, 6), Vec2(0, 1), 0, 1)
 	handle("ResizeCorner", Dim2(1, 3, 1, 3), Offset(18, 18), Vec2(1, 1), 1, 1)
 end
-
 function Window:_makeDraggable(handle, target, allowed)
 	handle.InputBegan:Connect(function(input)
 		if not isClick(input) then return end
@@ -2073,8 +1847,6 @@ function Window:_makeDraggable(handle, target, allowed)
 		end)
 	end)
 end
-
--- Input can reach the window background through anything above it, so check the pointer directly.
 function Window:_overControl(point)
 	if self.Search.Open then return true end
 	if self.OpenDropdown and inside(self.OpenDropdown.Panel, point) then return true end
@@ -2097,10 +1869,8 @@ function Window:_overControl(point)
 	end
 	return false
 end
-
 function Window:_popupFrame(width, height)
 	local wrapper = new("Frame", { Size = Offset(width, height), Visible = false, Active = true }, self.Popups)
-	-- A button, so nothing beneath the popup can take the click.
 	local body = new("TextButton", { Bg = "Background", Size = Dim2(1, 0, 1, 0), Radius = Metrics.PopupRadius, Border = "Outline" }, wrapper)
 	addShadow(body, "Large")
 	local controls = {}
@@ -2112,7 +1882,6 @@ function Window:_popupFrame(width, height)
 	end)
 	return wrapper, body, controls
 end
-
 function Window:_buildKeybindMenu()
 	local pad, gap, rowH = Metrics.Pad, Metrics.Gap, Metrics.InputH
 	local width = 202
@@ -2135,7 +1904,6 @@ function Window:_buildKeybindMenu()
 	local center = floor(inner / 2)
 	makeIcon(reset, "reset", 14, "Text", "Element", { Position = Offset(center - 32, 5) })
 	label(reset, { Text = "Reset", X = center - 12, RowH = rowH - 2, W = 50 })
-
 	function menu.Paint(animated)
 		local target = menu.Target
 		if not target then return end
@@ -2154,7 +1922,6 @@ function Window:_buildKeybindMenu()
 	end)
 	self.KeybindMenu = menu
 end
-
 function Window:_buildPicker()
 	local pad, gap = Metrics.Pad, Metrics.Gap
 	local width = 216
@@ -2164,13 +1931,11 @@ function Window:_buildPicker()
 	local inputY = labelY + Metrics.Row + gap
 	local frame, body, controls = self:_popupFrame(width, inputY + Metrics.InputH + pad)
 	local picker = { Frame = frame, Fader = newFader(frame), Target = nil, H = 0, S = 0, V = 1, Alpha = 0, Dragging = false }
-
 	local sv = new("Frame", { BackgroundTransparency = 0, Position = Offset(pad + 1, pad + 1), Size = Offset(svW - 2, svH - 2), Radius = Metrics.Radius, Border = "Outline" }, body)
 	local white = new("Frame", { BackgroundTransparency = 0, BackgroundColor3 = Color3.new(1, 1, 1), Size = Dim2(1, 0, 1, 0), Radius = Metrics.Radius }, sv)
 	new("UIGradient", { Transparency = NumberSequence.new(0, 1) }, white)
 	local black = new("Frame", { BackgroundTransparency = 0, BackgroundColor3 = Color3.new(0, 0, 0), Size = Dim2(1, 0, 1, 0), Radius = Metrics.Radius }, sv)
 	new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0) }, black)
-
 	local function ringKnob(parent)
 		local size = Metrics.PickerKnob
 		local knob = new("Frame", { Name = "Knob", BackgroundTransparency = 0, AnchorPoint = Vec2(0.5, 0.5), Size = Offset(size, size), Radius = FULL, ZIndex = 3 }, parent)
@@ -2181,13 +1946,11 @@ function Window:_buildPicker()
 	end
 	local svKnob = ringKnob(sv)
 	picker.SVKnob = svKnob
-	-- The knob's centre travels 6px inside each edge, matching the original.
 	local INSET = (Metrics.PickerKnob + 4) / 2 - 1
 	local function along(scale) return round(INSET - INSET * 2 * scale) end
 	local function fromPointer(position, origin, length)
 		return clamp01((position - origin - INSET) / (length - INSET * 2))
 	end
-
 	local hue = new("Frame", { BackgroundTransparency = 0, BackgroundColor3 = Color3.new(1, 1, 1), Position = Offset(pad * 2 + svW + 1, pad + 1), Size = Offset(barW - 2, svH - 2), Radius = Metrics.Radius, Border = "Outline" }, body)
 	local keys = {}
 	for index = 0, 6 do
@@ -2195,10 +1958,7 @@ function Window:_buildPicker()
 	end
 	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(keys) }, hue)
 	local hueKnob = ringKnob(hue)
-
 	local alphaBar = new("Frame", { Bg = "Background", Position = Offset(pad + 1, alphaY + 1), Size = Offset(width - pad * 2 - 2, barW - 2), Radius = Metrics.Radius, Border = "Outline" }, body)
-	-- A CanvasGroup is the only container whose UICorner clips its children, so the square
-	-- checker cells stay inside the rounded ends.
 	local alphaClip = new("CanvasGroup", { Name = "AlphaClip", BackgroundTransparency = 0, BackgroundColor3 = Color3.new(1, 1, 1), Size = Dim2(1, 0, 1, 0), Radius = Metrics.Radius }, alphaBar)
 	for column = 0, 48 do
 		for row = 0, 2 do
@@ -2210,11 +1970,9 @@ function Window:_buildPicker()
 	local alphaFill = new("Frame", { BackgroundTransparency = 0, Size = Dim2(1, 0, 1, 0) }, alphaClip)
 	new("UIGradient", { Transparency = NumberSequence.new(0, 1) }, alphaFill)
 	local alphaKnob = ringKnob(alphaBar)
-
 	label(body, { Text = "Animations", X = pad, Y = labelY })
 	local holder = new("Frame", { Position = Offset(pad, inputY), Size = Offset(width - pad * 2, Metrics.InputH) }, body)
 	for _, control in { sv, hue, alphaBar, holder } do table.insert(controls, control) end
-
 	local function paint()
 		local color = Color3.fromHSV(picker.H, picker.S, picker.V)
 		local pure = Color3.fromHSV(picker.H, 1, 1)
@@ -2227,12 +1985,10 @@ function Window:_buildPicker()
 		alphaKnob.Position = Dim2(picker.Alpha, along(picker.Alpha), 0.5, 0)
 		alphaKnob.BackgroundColor3 = color
 	end
-
 	local function commit()
 		paint()
 		if picker.Target then picker.Target:Set(Color3.fromHSV(picker.H, picker.S, picker.V), picker.Alpha) end
 	end
-
 	function picker.Sync()
 		local target = picker.Target
 		if not target then return end
@@ -2242,8 +1998,6 @@ function Window:_buildPicker()
 		paint()
 		if picker.Animation then picker.Animation:Set(target.Animation or "None", true) end
 	end
-
-	-- Each hit area overhangs its control so knobs resting on an edge can still be grabbed.
 	local function dragArea(area, knob, update)
 		local hit = new("TextButton", { Position = Offset(-6, -6), Size = Dim2(1, 12, 1, 12), ZIndex = 5 }, area)
 		hit.InputBegan:Connect(function(input)
@@ -2266,7 +2020,6 @@ function Window:_buildPicker()
 		picker.Alpha = fromPointer(point.X, alphaBar.AbsolutePosition.X, alphaBar.AbsoluteSize.X)
 		commit()
 	end)
-
 	self.Picker = picker
 	picker.Animation = buildDropdown(self, holder, {
 		Options = { "None", "Rainbow", "Pulse" }, Default = "None", MaxRows = 3,
@@ -2276,7 +2029,6 @@ function Window:_buildPicker()
 	})
 	picker.OnClose = function() picker.Animation:Toggle(false) end
 end
-
 function Window:_buildSearch()
 	local width, height, pad = 420, 340, Metrics.Pad
 	local overlay = new("TextButton", {
@@ -2298,11 +2050,9 @@ function Window:_buildSearch()
 		ScrollBarThickness = 2, ScrollBarImageTransparency = 0,
 	}, modal)
 	bind(results, "ScrollBarImageColor3", "Accent")
-
 	local noResults = centeredLabel(modal, width, { Fg = "InactiveText", Text = "No results", Y = 170 })
 	noResults.Visible = false
 	local search = { Overlay = overlay, Modal = modal, Fader = newFader(overlay), Open = false, Rows = {}, Dirty = false, Box = box, Order = {} }
-
 	local function goTo(entry)
 		self:CloseSearch()
 		local section = entry.Section or entry
@@ -2317,12 +2067,10 @@ function Window:_buildSearch()
 			end)
 		end
 	end
-
 	local function retire(row)
 		row.Retired = true
 		row.Frame:Destroy()
 	end
-
 	local function makeRow(entry, name, sub, y)
 		local frame = new("TextButton", {
 			Bg = "HoveredElement", BackgroundTransparency = 1, Position = Offset(10, y), Size = Offset(width - pad * 4, 44), Radius = Metrics.Radius,
@@ -2336,8 +2084,6 @@ function Window:_buildSearch()
 		frame.MouseButton1Click:Connect(function() goTo(entry) end)
 		return row
 	end
-
-	-- Rows are matched to results and reused, so a keystroke only touches what actually changed.
 	local function sync()
 		local text = box.Text
 		setText(title, text ~= "" and text or "Search")
@@ -2388,7 +2134,6 @@ function Window:_buildSearch()
 		search.Order = order
 		noResults.Visible = text ~= "" and #order == 0
 	end
-
 	box:GetPropertyChangedSignal("Text"):Connect(function() search.Dirty = true end)
 	box.FocusLost:Connect(function(enterPressed)
 		if UserInputService:IsKeyDown(Enum.KeyCode.Escape) then
@@ -2405,7 +2150,6 @@ function Window:_buildSearch()
 	search.Sync = sync
 	self.Search = search
 end
-
 function Window:OpenSearch()
 	local search = self.Search
 	if search.Open then return end
@@ -2416,7 +2160,6 @@ function Window:OpenSearch()
 	search.Fader:Show()
 	search.Box:CaptureFocus()
 end
-
 function Window:CloseSearch()
 	local search = self.Search
 	if not search.Open then return end
@@ -2425,7 +2168,6 @@ function Window:CloseSearch()
 	animate(search.Modal, "Position", self:_modalPosition(7), "Fast")
 	search.Fader:Hide()
 end
-
 function Window:SetVisible(visible)
 	if self.Visible == visible then return end
 	self.Visible = visible
@@ -2437,7 +2179,6 @@ function Window:SetVisible(visible)
 	end
 	if visible then
 		animate(self.Scale, "Scale", 1, "Smooth", {
-			-- A UIScale is removed once idle so text is never resampled at rest.
 			Done = function()
 				if self.Visible then self.Scale.Parent = nil end
 			end,
@@ -2448,14 +2189,11 @@ function Window:SetVisible(visible)
 		self.Fader:Hide()
 	end
 end
-
 function Window:Toggle()
 	self:SetVisible(not self.Visible)
 end
-
 local ConfigMemory = {}
 local function configPath(name) return "Blossom/" .. name .. ".json" end
-
 function Window:_serialize()
 	local data = {}
 	for flag, object in self.Flags do
@@ -2475,7 +2213,6 @@ function Window:_serialize()
 	end
 	return HttpService:JSONEncode(data)
 end
-
 function Window:_deserialize(json)
 	local data = HttpService:JSONDecode(json)
 	for flag, value in data do
@@ -2496,7 +2233,6 @@ function Window:_deserialize(json)
 		end
 	end
 end
-
 function Window:ListConfigs()
 	local names = {}
 	if typeof(listfiles) == "function" and typeof(isfolder) == "function" and isfolder("Blossom") then
@@ -2510,7 +2246,6 @@ function Window:ListConfigs()
 	table.sort(names)
 	return names
 end
-
 function Window:SaveConfig(name)
 	local json = self:_serialize()
 	if typeof(writefile) == "function" then
@@ -2520,7 +2255,6 @@ function Window:SaveConfig(name)
 		ConfigMemory[name] = json
 	end
 end
-
 function Window:LoadConfig(name)
 	local json
 	if typeof(readfile) == "function" and typeof(isfile) == "function" and isfile(configPath(name)) then
@@ -2531,24 +2265,20 @@ function Window:LoadConfig(name)
 	if json then self:_deserialize(json); return true end
 	return false
 end
-
 function Window:DeleteConfig(name)
 	if typeof(delfile) == "function" and typeof(isfile) == "function" and isfile(configPath(name)) then
 		delfile(configPath(name))
 	end
 	ConfigMemory[name] = nil
 end
-
 local AUTOLOAD_PATH = "Blossom/autoload.txt"
 local AutoloadMemory
-
 local function readAutoload()
 	if typeof(readfile) == "function" and typeof(isfile) == "function" then
 		return isfile(AUTOLOAD_PATH) and readfile(AUTOLOAD_PATH) or nil
 	end
 	return AutoloadMemory
 end
-
 local function writeAutoload(name)
 	if typeof(writefile) ~= "function" then
 		AutoloadMemory = name
@@ -2559,7 +2289,6 @@ local function writeAutoload(name)
 		delfile(AUTOLOAD_PATH)
 	end
 end
-
 function Window:BuildSettings(tab)
 	local selected
 	local saved = readAutoload()
@@ -2598,7 +2327,6 @@ function Window:BuildSettings(tab)
 			self:Notify(('Overwrote "%s".'):format(selected))
 		end
 	end })
-
 	local function storeAutoload() writeAutoload(autoloadOn and autoloadName or nil) end
 	local autoload = tab:Section({ Name = "Autoload", Icon = "cube", Side = 1 })
 	autoload:Toggle({ Name = "Load on start", Default = autoloadOn, NoSave = true, Callback = function(value)
@@ -2609,7 +2337,6 @@ function Window:BuildSettings(tab)
 		autoloadName = value
 		storeAutoload()
 	end })
-
 	local theming = tab:Section({ Name = "Theming", Icon = "cube", Side = 2 })
 	theming:Dropdown({ Name = "Theme", Options = ThemeOrder, Default = self.ThemeName, MaxRows = 11, NoSave = true, Callback = function(value) self:ApplyTheme(value) end })
 	theming:Dropdown({ Name = "Casing", Options = Casings, Default = "Normal", NoSave = true, Callback = function(value) self:SetCasing(value) end })
@@ -2619,7 +2346,6 @@ function Window:BuildSettings(tab)
 		local color = theming:Colorpicker({ Name = pair[1], Default = Current[key], NoSave = true, Callback = function(value) self:SetThemeColor(key, value) end })
 		table.insert(self.ThemeRows, { Key = key, Color = color })
 	end
-
 	local menu = tab:Section({ Name = "Menu", Icon = "cube", Side = 2 })
 	local menuBind = menu:Keybind({ Name = "Menu Key", Default = self.MenuKey, NoSave = true })
 	menuBind.OnKeyChanged = function() self.MenuKey = menuBind.Key end
@@ -2627,14 +2353,12 @@ function Window:BuildSettings(tab)
 	menu:Toggle({ Name = "Hotkey List", Default = true, NoSave = true, Callback = function(value) self.Hotkeys.Visible = value end })
 	menu:Dropdown({ Name = "Font", Options = FontOrder, Default = "Inter", NoSave = true, Callback = function(value) self:SetFont(value) end })
 	menu:Dropdown({ Name = "Text Weight", Options = WeightOrder, Default = BodyWeight.Name, NoSave = true, Callback = function(value) self:SetTextWeight(value) end })
-
 	if saved then
 		task.defer(function()
 			if self:LoadConfig(saved) then self:Notify(('Autoloaded "%s".'):format(saved)) end
 		end)
 	end
 end
-
 function Window:_buildWatermark(options)
 	local player = Players.LocalPlayer
 	local frame = new("Frame", { Bg = "Background", Size = Offset(298, 28), Radius = Metrics.FloatRadius, Border = "Outline", Active = true }, self.Screen)
@@ -2674,7 +2398,6 @@ function Window:_buildWatermark(options)
 	self.WatermarkLayout = layout
 	self:_makeDraggable(frame, frame)
 end
-
 function Window:_buildHotkeys()
 	local holder = new("Frame", { Size = Offset(200, 300) }, self.Screen)
 	local head = new("Frame", { Bg = "Background", Position = Offset(1, 1), Size = Offset(88, 25), Radius = Metrics.FloatRadius, Border = "Outline", Active = true }, holder)
@@ -2686,8 +2409,6 @@ function Window:_buildHotkeys()
 	self.Hotkeys = holder
 	self:_makeDraggable(head, holder)
 end
-
--- Everything anchored to the screen is placed at whole pixels, the main defence against blurry text.
 function Window:_placeOverlays()
 	local size = self.Screen.AbsoluteSize
 	if size.X <= 0 then return end
@@ -2697,7 +2418,6 @@ function Window:_placeOverlays()
 	end
 	if self.Hotkeys and not self.Moved[self.Hotkeys] then self.Hotkeys.Position = Offset(14, floor((size.Y - 300) / 2)) end
 end
-
 function Window:Destroy()
 	for _, connection in self.Connections do connection:Disconnect() end
 	table.clear(Jobs)
@@ -2713,11 +2433,8 @@ function Window:Destroy()
 	if ScreenRef == self.Screen then ScreenRef = nil end
 	self.Screen:Destroy()
 end
-
 local Blossom = { Themes = Themes, ThemeOrder = ThemeOrder, Metrics = Metrics, Fonts = Fonts }
-
 local LastWindow
-
 function Blossom.new(options)
 	options = options or {}
 	local globalEnv = typeof(getgenv) == "function" and getgenv() or nil
@@ -2743,12 +2460,10 @@ function Blossom.new(options)
 	ensureLoop()
 	LastWindow, Focus = win, win
 	if globalEnv then globalEnv.__BlossomWindow = win end
-
 	local screen = new("ScreenGui", { Name = "Blossom", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 100 })
 	guiParent(screen)
 	win.Screen = screen
 	ScreenRef = screen
-
 	local holder = new("Frame", {
 		Name = "Window", AnchorPoint = Vec2(0.5, 0.5), Size = Offset(win.Width, win.Height), ZIndex = 10,
 	}, screen)
@@ -2758,9 +2473,7 @@ function Blossom.new(options)
 	addShadow(root, "Large")
 	win.Root = root
 	win.Fader = newFader(holder)
-	-- A Modal button frees the cursor from first-person camera lock while the menu is open.
 	win.ModalButton = new("TextButton", { Modal = true, Size = Offset(1, 1) }, holder)
-
 	local sidebar = new("Frame", { Size = Dim2(0, Metrics.SidebarW, 1, 0) }, root)
 	win.Sidebar = sidebar
 	makeIcon(sidebar, "logo", 20, "Accent", "Background", { Position = Offset(Metrics.Pad * 2, 15) })
@@ -2774,7 +2487,6 @@ function Blossom.new(options)
 	makeIcon(searchButton, "search", 14, "InactiveText", "Inline", { Position = Offset(6, 6) })
 	win.SearchLabel = label(searchButton, { Fg = "InactiveText", Text = "Search...", X = 30, RowH = Metrics.SearchH - 2, Right = 6 })
 	searchButton.MouseButton1Click:Connect(function() win:OpenSearch() end)
-
 	new("Frame", { Bg = "Outline", Position = Offset(Metrics.SidebarW, 0), Size = Dim2(0, 1, 1, 0) }, root)
 	local content = new("Frame", { Bg = "Tab", Position = Offset(Metrics.ContentX, 0), Size = Dim2(1, -Metrics.ContentX, 1, 0), Radius = Metrics.WindowRadius }, root)
 	new("Frame", { Name = "CornerPatch", Bg = "Tab", Size = Dim2(0, 12, 1, 0) }, content)
@@ -2782,12 +2494,10 @@ function Blossom.new(options)
 		Name = "Pages", Position = Offset(0, Metrics.Pad), Size = Dim2(1, 0, 1, -Metrics.Pad * 2), ClipsDescendants = true,
 	}, content)
 	win.Veil = new("Frame", { Bg = "Tab", BackgroundTransparency = 1, Size = Dim2(1, 0, 1, 0), ZIndex = 5 }, win.Pages)
-
 	win.DragLayer = new("Frame", { Name = "Drag", Size = Dim2(1, 0, 1, 0), ZIndex = 30 }, screen)
 	win.Popups = new("Frame", { Name = "Popups", Size = Dim2(1, 0, 1, 0), ZIndex = 40 }, screen)
 	win.Dropdowns = new("Frame", { Name = "Dropdowns", Size = Dim2(1, 0, 1, 0), ZIndex = 45 }, screen)
 	win.Notifications = new("Frame", { Name = "Notifications", Position = Offset(16, 16), Size = Offset(400, 600), ZIndex = 50 }, screen)
-
 	win:_buildWatermark(options)
 	win:_buildHotkeys()
 	win:_buildKeybindMenu()
@@ -2797,9 +2507,7 @@ function Blossom.new(options)
 	win:_placeOverlays()
 	win.WatermarkLayout()
 	table.insert(win.Connections, screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() win:_placeOverlays() end))
-
 	win:_makeDraggable(root, holder, function(point) return not win:_overControl(point) end)
-
 	table.insert(win.Connections, UserInputService.InputBegan:Connect(function(input, processed)
 		if isClick(input) then
 			local point = mousePos()
@@ -2843,7 +2551,6 @@ function Blossom.new(options)
 			end
 		end
 	end))
-
 	table.insert(win.Connections, UserInputService.InputEnded:Connect(function(input)
 		for _, object in win.Binds do
 			if object.Key and (object.Key == input.KeyCode or object.Key == input.UserInputType) and object.OnRelease then
@@ -2851,7 +2558,6 @@ function Blossom.new(options)
 			end
 		end
 	end))
-
 	table.insert(win.Connections, UserInputService.InputChanged:Connect(function(input)
 		if input.UserInputType ~= Enum.UserInputType.MouseWheel or not win.Visible or win.Search.Open or not win.CurrentTab then return end
 		local point = mousePos()
@@ -2866,7 +2572,6 @@ function Blossom.new(options)
 			end
 		end
 	end))
-
 	local clock, colorClock = 0, 0
 	local function perFrame(dt)
 		clock += dt
@@ -2906,7 +2611,6 @@ function Blossom.new(options)
 	end
 	Jobs[perFrame] = true
 	table.insert(win.Jobs, perFrame)
-
 	holder.Visible, win.Visible = false, false
 	win.Watermark.Visible, win.Hotkeys.Visible = false, false
 	task.defer(function()
@@ -2915,8 +2619,6 @@ function Blossom.new(options)
 		newFader(win.Watermark):Show()
 		newFader(win.Hotkeys):Show()
 	end)
-
 	return win
 end
-
 return Blossom
