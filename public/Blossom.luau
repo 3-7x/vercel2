@@ -21,6 +21,7 @@ local Metrics = {
 	ChipH = 16, ValueChipH = 17, Swatch = 14, ChipGap = 2,
 }
 
+-- ===== MOBILE SUPPORT =====
 local Mobile = {
     Enabled = UserInputService.TouchEnabled and not UserInputService.MouseEnabled,
     ReferenceW = Metrics.WindowW + Metrics.Pad * 2,
@@ -908,7 +909,7 @@ end
 function Section:Toggle(options)
 	local win, name = self.Window, options.Name
 	local item = self:_item(Metrics.Row, "Toggle", name)
-	local toggle = { Value = options.Default == true, Item = item, Callback = options.Callback }
+	local toggle = { Value = options.Default == true, Item = item, Callback = options.Callback, Name = name }
 	local hit = new("TextButton", { Position = Offset(0, -3), Size = Dim2(1, 0, 1, 6) }, item.Frame)
 	local hovering = false
 	local text = label(item.Frame, {
@@ -936,7 +937,7 @@ function Section:Toggle(options)
 		refresh(track, preset); refresh(knob, preset); refresh(text, preset)
 	end
 	local function syncHotkey()
-		if toggle.Keybind then win:SetHotkeyActive(toggle.Keybind, toggle.Value) end
+		win:SetHotkeyActive(toggle.Keybind or toggle, toggle.Value)
 	end
 	function toggle:Set(value, silent)
 		value = value == true
@@ -1631,7 +1632,14 @@ function Window:SelectTab(tab, instant)
 end
 function Window:SetHotkeyActive(object, active)
 	local entry = self.HotkeyEntries[object]
-	local shouldShow = active and object.Key ~= nil
+	-- Show enabled features in the overlay even when no key is bound.
+	local shouldShow = active and object.Name ~= nil
+	local function displayText()
+		if object.Key then
+			return (object.Name or "Key") .. " - " .. keyName(object.Key)
+		end
+		return object.Name or "Feature"
+	end
 	if shouldShow and not entry then
 		local frame = new("Frame", { Bg = "Background", Size = Offset(40, 24), Radius = Metrics.FloatRadius, Border = "Outline", Visible = false }, self.Hotkeys)
 		new("Frame", { Bg = "Accent", Position = Offset(1, 5), Size = Offset(2, 14), Radius = Metrics.SmallRadius }, frame)
@@ -1642,12 +1650,12 @@ function Window:SetHotkeyActive(object, active)
 		text:GetPropertyChangedSignal("TextBounds"):Connect(function()
 			frame.Size = Offset(math.ceil(text.TextBounds.X) + Metrics.Pad * 2, 24)
 		end)
-		setText(text, (object.Name or "Key") .. " - " .. keyName(object.Key))
+		setText(text, displayText())
 		frame.Size = Offset(math.ceil(text.TextBounds.X) + Metrics.Pad * 2, 24)
 		frame.Position = Offset(-14, 33 * #self.HotkeyOrder + 1)
 		entry.Fader:Show()
 	elseif entry and shouldShow then
-		setText(entry.Label, (object.Name or "Key") .. " - " .. keyName(object.Key))
+		setText(entry.Label, displayText())
 		return
 	elseif entry then
 		self.HotkeyEntries[object] = nil
@@ -2413,7 +2421,6 @@ function Window:_buildWatermark(options)
 	local function text(value, size, weight)
 		return label(frame, {
 			Text = value, TextSize = size, Weight = weight, RowH = 28, W = 10,
-			Truncate = Enum.TextTruncate.AtEnd,
 		})
 	end
 	local function sep()
