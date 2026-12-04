@@ -905,7 +905,7 @@ function Section:Toggle(options)
 		refresh(track, preset); refresh(knob, preset); refresh(text, preset)
 	end
 	local function syncHotkey()
-		if toggle.Keybind then win:SetHotkeyActive(toggle.Keybind, toggle.Value) end
+		win:SetHotkeyActive(toggle.Keybind or toggle, toggle.Value)
 	end
 	function toggle:Set(value, silent)
 		value = value == true
@@ -924,6 +924,7 @@ function Section:Toggle(options)
 	end)
 	hit.MouseButton1Click:Connect(function() toggle:Set(not toggle.Value) end)
 	local hotkeyName = options.KeybindName or (name == "Enabled" and self.Name) or name
+	toggle.Name = hotkeyName
 	options.KeybindName = hotkeyName
 	toggle.Keybind, toggle.Color = addInlineControls(self, item, options, hotkeyName)
 	if toggle.Keybind then
@@ -1598,7 +1599,12 @@ function Window:SelectTab(tab, instant)
 end
 function Window:SetHotkeyActive(object, active)
 	local entry = self.HotkeyEntries[object]
-	local shouldShow = active and object.Key ~= nil
+	local shouldShow = active
+	local function caption()
+		local name = object.Name or "Feature"
+		if object.Key then return name .. " - " .. keyName(object.Key) end
+		return name
+	end
 	if shouldShow and not entry then
 		local frame = new("Frame", { Bg = "Background", Size = Offset(40, 24), Radius = Metrics.FloatRadius, Border = "Outline", Visible = false }, self.Hotkeys)
 		new("Frame", { Bg = "Accent", Position = Offset(1, 5), Size = Offset(2, 14), Radius = Metrics.SmallRadius }, frame)
@@ -1609,12 +1615,12 @@ function Window:SetHotkeyActive(object, active)
 		text:GetPropertyChangedSignal("TextBounds"):Connect(function()
 			frame.Size = Offset(math.ceil(text.TextBounds.X) + Metrics.Pad * 2, 24)
 		end)
-		setText(text, (object.Name or "Key") .. " - " .. keyName(object.Key))
+		setText(text, caption())
 		frame.Size = Offset(math.ceil(text.TextBounds.X) + Metrics.Pad * 2, 24)
 		frame.Position = Offset(-14, 33 * #self.HotkeyOrder + 1)
 		entry.Fader:Show()
 	elseif entry and shouldShow then
-		setText(entry.Label, (object.Name or "Key") .. " - " .. keyName(object.Key))
+		setText(entry.Label, caption())
 		return
 	elseif entry then
 		self.HotkeyEntries[object] = nil
