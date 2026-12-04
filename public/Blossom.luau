@@ -20,6 +20,33 @@ local Metrics = {
 	ToggleW = 28, ToggleH = 16, ToggleKnob = 10, Knob = 11, PickerKnob = 8, TrackH = 9, TrackY = 24, TrackInset = 5,
 	ChipH = 16, ValueChipH = 17, Swatch = 14, ChipGap = 2,
 }
+
+local Mobile = {
+    Enabled = UserInputService.TouchEnabled and not UserInputService.MouseEnabled,
+    ReferenceW = Metrics.WindowW + Metrics.Pad * 2,
+    ReferenceH = Metrics.WindowH + Metrics.Pad * 2,
+    MinScale = 0.42,
+    MaxScale = 1,
+    Margin = 12,
+    BottomReserve = 96,
+    HiderSize = 52,
+    HiderCorner = 16,
+    HiderIconShown = "eye",
+    HiderIconHidden = "eye-off",
+    CurrentScale = 1,
+}
+
+function Mobile.computeScale(viewport)
+    viewport = viewport
+        or (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize)
+        or Vec2(1920, 1080)
+    if not Mobile.Enabled then return 1 end
+    local availW = viewport.X - Mobile.Margin * 2
+    local availH = viewport.Y - Mobile.Margin * 2 - Mobile.BottomReserve
+    local sx, sy = availW / Mobile.ReferenceW, availH / Mobile.ReferenceH
+    return math.clamp(math.min(sx, sy), Mobile.MinScale, Mobile.MaxScale)
+end
+
 local Themes = {
 	Abyss = {
 		Background = RGB(12, 20, 28), Tab = RGB(10, 17, 24), Outline = RGB(32, 45, 57), Inline = RGB(19, 29, 38),
@@ -426,7 +453,11 @@ local function mousePos()
 	return location
 end
 local function toLayer(point)
-	return ScreenRef and point - ScreenRef.AbsolutePosition or point
+	if ScreenRef then
+		local scale = Mobile.CurrentScale or 1
+		return (point - ScreenRef.AbsolutePosition) / scale
+	end
+	return point
 end
 local function inside(frame, point, margin)
 	margin = margin or 0
@@ -905,7 +936,7 @@ function Section:Toggle(options)
 		refresh(track, preset); refresh(knob, preset); refresh(text, preset)
 	end
 	local function syncHotkey()
-		win:SetHotkeyActive(toggle.Keybind or toggle, toggle.Value)
+		if toggle.Keybind then win:SetHotkeyActive(toggle.Keybind, toggle.Value) end
 	end
 	function toggle:Set(value, silent)
 		value = value == true
@@ -924,7 +955,6 @@ function Section:Toggle(options)
 	end)
 	hit.MouseButton1Click:Connect(function() toggle:Set(not toggle.Value) end)
 	local hotkeyName = options.KeybindName or (name == "Enabled" and self.Name) or name
-	toggle.Name = hotkeyName
 	options.KeybindName = hotkeyName
 	toggle.Keybind, toggle.Color = addInlineControls(self, item, options, hotkeyName)
 	if toggle.Keybind then
@@ -1396,7 +1426,8 @@ function Section:_beginDrag()
 	local stroke = self.Card:FindFirstChildOfClass("UIStroke")
 	local lifted, ghost, ghostFader = false, nil, nil
 	local function slotPosition(column)
-		return column.Scroll.AbsolutePosition + Vec2(0, self.Y - column.Scroll.CanvasPosition.Y)
+		local scale = Mobile.CurrentScale or 1
+		return column.Scroll.AbsolutePosition + Vec2(0, (self.Y - column.Scroll.CanvasPosition.Y) * scale)
 	end
 	local function targetFor(point)
 		local page = self.Tab
@@ -1418,10 +1449,11 @@ function Section:_beginDrag()
 		lifted = true
 		self.Dragging = true
 		win:CloseFloating()
+		local scale = Mobile.CurrentScale or 1
 		local absolute, size = self.Root.AbsolutePosition, self.Root.AbsoluteSize
 		local layer = toLayer(absolute)
 		self.Root.Parent = win.DragLayer
-		self.Root.Size = Offset(size.X, self.TotalH)
+		self.Root.Size = Offset(size.X / scale, self.TotalH)
 		self.Root.Position = Offset(layer.X, layer.Y)
 		refresh(stroke)
 		ghost = new("Frame", {
@@ -1599,12 +1631,7 @@ function Window:SelectTab(tab, instant)
 end
 function Window:SetHotkeyActive(object, active)
 	local entry = self.HotkeyEntries[object]
-	local shouldShow = active
-	local function caption()
-		local name = object.Name or "Feature"
-		if object.Key then return name .. " - " .. keyName(object.Key) end
-		return name
-	end
+	local shouldShow = active and object.Key ~= nil
 	if shouldShow and not entry then
 		local frame = new("Frame", { Bg = "Background", Size = Offset(40, 24), Radius = Metrics.FloatRadius, Border = "Outline", Visible = false }, self.Hotkeys)
 		new("Frame", { Bg = "Accent", Position = Offset(1, 5), Size = Offset(2, 14), Radius = Metrics.SmallRadius }, frame)
@@ -1615,12 +1642,12 @@ function Window:SetHotkeyActive(object, active)
 		text:GetPropertyChangedSignal("TextBounds"):Connect(function()
 			frame.Size = Offset(math.ceil(text.TextBounds.X) + Metrics.Pad * 2, 24)
 		end)
-		setText(text, caption())
+		setText(text, (object.Name or "Key") .. " - " .. keyName(object.Key))
 		frame.Size = Offset(math.ceil(text.TextBounds.X) + Metrics.Pad * 2, 24)
 		frame.Position = Offset(-14, 33 * #self.HotkeyOrder + 1)
 		entry.Fader:Show()
 	elseif entry and shouldShow then
-		setText(entry.Label, caption())
+		setText(entry.Label, (object.Name or "Key") .. " - " .. keyName(object.Key))
 		return
 	elseif entry then
 		self.HotkeyEntries[object] = nil
@@ -1730,10 +1757,13 @@ end
 function Window:_openPopup(popup, anchor, absolute)
 	if self.LastPopupAnchor == anchor and os.clock() - self.LastPopupTime < 0.2 then return false end
 	self:ClosePopup()
+	local scale = Mobile.CurrentScale or 1
 	local point = toLayer(absolute)
-	local viewport, size = self.Screen.AbsoluteSize, popup.Frame.Size
-	local x = math.clamp(floor(point.X), 8, math.max(8, viewport.X - size.X.Offset - 8))
-	local y = math.clamp(floor(point.Y), 8, math.max(8, viewport.Y - size.Y.Offset - 8))
+	local viewport = self.Screen.AbsoluteSize
+	local preW, preH = viewport.X / scale, viewport.Y / scale
+	local size = popup.Frame.Size
+	local x = math.clamp(floor(point.X), 8, math.max(8, preW - size.X.Offset - 8))
+	local y = math.clamp(floor(point.Y), 8, math.max(8, preH - size.Y.Offset - 8))
 	popup.Anchor = anchor
 	popup.Frame.Position = Offset(x, y - 6)
 	animate(popup.Frame, "Position", Offset(x, y), "Settle")
@@ -1757,10 +1787,14 @@ function Window:OpenPicker(swatch, color)
 	self:_openPopup(picker, swatch, Vec2(p.X - 8, p.Y + s.Y + Metrics.Pad))
 end
 function Window:_clamped(target, x, y)
-	local screen, size, anchor = self.Screen.AbsoluteSize, target.AbsoluteSize, target.AnchorPoint
+	local scale = Mobile.CurrentScale or 1
+	local screen = self.Screen.AbsoluteSize
+	local preW, preH = screen.X / scale, screen.Y / scale
+	local size = target.AbsoluteSize / scale
+	local anchor = target.AnchorPoint
 	local keep = math.min(60, size.X)
-	local left = math.clamp(x - anchor.X * size.X, keep - size.X, math.max(keep - size.X, screen.X - keep))
-	local top = math.clamp(y - anchor.Y * size.Y, 0, math.max(0, screen.Y - 30))
+	local left = math.clamp(x - anchor.X * size.X, keep - size.X, math.max(keep - size.X, preW - keep))
+	local top = math.clamp(y - anchor.Y * size.Y, 0, math.max(0, preH - 30))
 	return Offset(round(left + anchor.X * size.X), round(top + anchor.Y * size.Y))
 end
 function Window:_modalPosition(offsetY)
@@ -1809,10 +1843,13 @@ function Window:_beginResize(axisX, axisY, onEnd)
 	local minHeight = self:_minHeight()
 	local position = self.Holder.Position
 	local left, top = position.X.Offset - startW / 2, position.Y.Offset - startH / 2
+	local scale = Mobile.CurrentScale or 1
 	beginDrag(function(point)
-		local delta, screen = point - start, self.Screen.AbsoluteSize
-		local width = axisX == 1 and evenClamp(startW + delta.X, self.MinSize.X, screen.X - left - 4) or startW
-		local height = axisY == 1 and evenClamp(startH + delta.Y, minHeight, screen.Y - top - 4) or startH
+		local delta = (point - start) / scale
+		local screen = self.Screen.AbsoluteSize
+		local preW, preH = screen.X / scale, screen.Y / scale
+		local width = axisX == 1 and evenClamp(startW + delta.X, self.MinSize.X, preW - left - 4) or startW
+		local height = axisY == 1 and evenClamp(startH + delta.Y, minHeight, preH - top - 4) or startH
 		if width == self.Width and height == self.Height then return end
 		self.Moved[self.Holder] = true
 		snap(self.Holder, "Position", Offset(left + width / 2, top + height / 2))
@@ -1845,8 +1882,9 @@ function Window:_makeDraggable(handle, target, allowed)
 		if not isClick(input) then return end
 		local start, origin = mousePos(), target.Position
 		if allowed and not allowed(start) then return end
+		local scale = Mobile.CurrentScale or 1
 		beginDrag(function(point)
-			local delta = point - start
+			local delta = (point - start) / scale
 			if delta.Magnitude < 1 and not self.Moved[target] then return end
 			self.Moved[target] = true
 			animate(target, "Position", self:_clamped(target, origin.X.Offset + delta.X, origin.Y.Offset + delta.Y), "Follow")
@@ -2367,10 +2405,16 @@ function Window:BuildSettings(tab)
 end
 function Window:_buildWatermark(options)
 	local player = Players.LocalPlayer
-	local frame = new("Frame", { Bg = "Background", Size = Offset(298, 28), Radius = Metrics.FloatRadius, Border = "Outline", Active = true }, self.Screen)
+	local frame = new("Frame", {
+		Bg = "Background", Size = Offset(298, 28), Radius = Metrics.FloatRadius,
+		Border = "Outline", Active = true, ClipsDescendants = true,
+	}, self.ScaleFrame)
 	makeIcon(frame, "logo", 16, "Accent", "Background", { Position = Offset(8, 6) })
 	local function text(value, size, weight)
-		return label(frame, { Text = value, TextSize = size, Weight = weight, RowH = 28, W = 10 })
+		return label(frame, {
+			Text = value, TextSize = size, Weight = weight, RowH = 28, W = 10,
+			Truncate = Enum.TextTruncate.AtEnd,
+		})
 	end
 	local function sep()
 		return new("Frame", { Bg = "Outline", Position = Offset(0, 7), Size = Offset(1, 14) }, frame)
@@ -2379,6 +2423,12 @@ function Window:_buildWatermark(options)
 	local second, secondSep = text(options.Build or "release", 12, Enum.FontWeight.SemiBold), sep()
 	local userIcon = makeIcon(frame, "user", 13, "Text", "Background")
 	local third = text(("%s (@%s)"):format(player.DisplayName, player.Name), 11, Enum.FontWeight.SemiBold)
+	local function maxPreScaleWidth()
+		local scale = Mobile.CurrentScale or 1
+		local screen = self.Screen.AbsoluteSize
+		if screen.X <= 0 then return 400 end
+		return math.max(200, (screen.X / scale) - Mobile.Margin * 2)
+	end
 	local function layout()
 		local x = 31
 		for _, entry in { { first, firstSep }, { second, secondSep } } do
@@ -2391,7 +2441,11 @@ function Window:_buildWatermark(options)
 		end
 		userIcon.Root.Position = Offset(x, 7)
 		x += 20
+		local available = maxPreScaleWidth()
 		local width = math.ceil(third.TextBounds.X)
+		if x + width + Metrics.Pad > available then
+			width = math.max(40, available - x - Metrics.Pad)
+		end
 		third.Size = Offset(width + 1, 28)
 		third.Position = Offset(x, third.Position.Y.Offset)
 		frame.Size = Offset(x + width + Metrics.Pad, 28)
@@ -2405,7 +2459,7 @@ function Window:_buildWatermark(options)
 	self:_makeDraggable(frame, frame)
 end
 function Window:_buildHotkeys()
-	local holder = new("Frame", { Size = Offset(200, 300) }, self.Screen)
+local holder = new("Frame", { Size = Offset(200, 300) }, self.ScaleFrame)
 	local head = new("Frame", { Bg = "Background", Position = Offset(1, 1), Size = Offset(88, 25), Radius = Metrics.FloatRadius, Border = "Outline", Active = true }, holder)
 	makeIcon(head, "key", 14, "Accent", "Background", { Position = Offset(9, 5) })
 	local text = label(head, { Text = "Hotkeys", TextSize = 12, Weight = Enum.FontWeight.SemiBold, X = 31, RowH = 25 })
@@ -2416,13 +2470,27 @@ function Window:_buildHotkeys()
 	self:_makeDraggable(head, holder)
 end
 function Window:_placeOverlays()
+	-- recompute scale if viewport changed
+	if Mobile.Enabled and self.MobileScale then
+		local s = Mobile.computeScale(self.Screen.AbsoluteSize)
+		if math.abs(s - Mobile.CurrentScale) > 0.001 then
+			Mobile.CurrentScale = s
+			self.MobileScale.Scale = s
+		end
+	end
+	local scale = Mobile.CurrentScale or 1
 	local size = self.Screen.AbsoluteSize
 	if size.X <= 0 then return end
-	if not self.Moved[self.Holder] then self.Holder.Position = Offset(floor(size.X / 2), floor(size.Y / 2)) end
-	if self.Watermark and not self.Moved[self.Watermark] then
-		self.Watermark.Position = Offset(floor((size.X - self.Watermark.Size.X.Offset) / 2), size.Y - 44)
+	local preW, preH = size.X / scale, size.Y / scale
+	if not self.Moved[self.Holder] then
+		self.Holder.Position = Offset(floor(preW / 2), floor(preH / 2))
 	end
-	if self.Hotkeys and not self.Moved[self.Hotkeys] then self.Hotkeys.Position = Offset(14, floor((size.Y - 300) / 2)) end
+	if self.Watermark and not self.Moved[self.Watermark] then
+		self.Watermark.Position = Offset(floor((preW - self.Watermark.Size.X.Offset) / 2), floor(preH - 44))
+	end
+	if self.Hotkeys and not self.Moved[self.Hotkeys] then
+		self.Hotkeys.Position = Offset(14, floor((preH - 300) / 2))
+	end
 end
 function Window:Destroy()
 	for _, connection in self.Connections do connection:Disconnect() end
@@ -2438,6 +2506,41 @@ function Window:Destroy()
 	if Focus == self then Focus = nil end
 	if ScreenRef == self.Screen then ScreenRef = nil end
 	self.Screen:Destroy()
+end
+function Mobile.setup(win)
+    if not Mobile.Enabled then return end
+
+    local screen = win.Screen
+    local size = Mobile.HiderSize
+
+    -- Floating squircle toggle (sibling of scaleFrame so it stays unscaled)
+    local button = new("TextButton", {
+        Name = "MobileHider",
+        Size = Offset(size, size),
+        Radius = Mobile.HiderCorner,
+        Bg = "Accent",
+        Border = "Outline",
+        AnchorPoint = Vec2(0, 0.5),
+        Position = Dim2(0, 14, 0.5, 0),
+    }, screen)
+    addShadow(button, "Large")
+
+    local iconHolder = new("Frame", { Size = Dim2(1, 0, 1, 0) }, button)
+    local function paintIcon(name)
+        iconHolder:ClearAllChildren()
+        makeIcon(iconHolder, name, size - 22, "Text", "Accent", {
+            Position = Dim2(0.5, 0, 0.5, 0),
+            AnchorPoint = Vec2(0.5, 0.5),
+        })
+    end
+    paintIcon(Mobile.HiderIconShown)
+
+    button.MouseButton1Click:Connect(function()
+        win:Toggle()
+        paintIcon(win.Visible and Mobile.HiderIconShown or Mobile.HiderIconHidden)
+    end)
+
+    Mobile.HiderButton = button
 end
 local Blossom = { Themes = Themes, ThemeOrder = ThemeOrder, Metrics = Metrics, Fonts = Fonts }
 local LastWindow
@@ -2470,9 +2573,20 @@ function Blossom.new(options)
 	guiParent(screen)
 	win.Screen = screen
 	ScreenRef = screen
-	local holder = new("Frame", {
-		Name = "Window", AnchorPoint = Vec2(0.5, 0.5), Size = Offset(win.Width, win.Height), ZIndex = 10,
+	
+	local scaleFrame = new("Frame", {
+		Name = "Scaled", Size = Dim2(1, 0, 1, 0), BackgroundTransparency = 1,
 	}, screen)
+	win.ScaleFrame = scaleFrame
+	local mobileScale = new("UIScale", { Scale = Mobile.computeScale() })
+	mobileScale.Parent = scaleFrame
+	win.MobileScale = mobileScale
+	Mobile.CurrentScale = mobileScale.Scale
+	
+local holder = new("Frame", {
+		Name = "Window", AnchorPoint = Vec2(0.5, 0.5), Size = Offset(win.Width, win.Height), ZIndex = 10,
+	}, scaleFrame)
+
 	win.Holder = holder
 	win.Scale = new("UIScale", { Scale = 0.97 })
 	local root = new("Frame", { Bg = "Background", Active = true, Size = Dim2(1, 0, 1, 0), Radius = Metrics.WindowRadius, Border = "Outline" }, holder)
@@ -2500,10 +2614,10 @@ function Blossom.new(options)
 		Name = "Pages", Position = Offset(0, Metrics.Pad), Size = Dim2(1, 0, 1, -Metrics.Pad * 2), ClipsDescendants = true,
 	}, content)
 	win.Veil = new("Frame", { Bg = "Tab", BackgroundTransparency = 1, Size = Dim2(1, 0, 1, 0), ZIndex = 5 }, win.Pages)
-	win.DragLayer = new("Frame", { Name = "Drag", Size = Dim2(1, 0, 1, 0), ZIndex = 30 }, screen)
-	win.Popups = new("Frame", { Name = "Popups", Size = Dim2(1, 0, 1, 0), ZIndex = 40 }, screen)
-	win.Dropdowns = new("Frame", { Name = "Dropdowns", Size = Dim2(1, 0, 1, 0), ZIndex = 45 }, screen)
-	win.Notifications = new("Frame", { Name = "Notifications", Position = Offset(16, 16), Size = Offset(400, 600), ZIndex = 50 }, screen)
+	win.DragLayer = new("Frame", { Name = "Drag", Size = Dim2(1, 0, 1, 0), ZIndex = 30 }, scaleFrame)
+	win.Popups = new("Frame", { Name = "Popups", Size = Dim2(1, 0, 1, 0), ZIndex = 40 }, scaleFrame)
+	win.Dropdowns = new("Frame", { Name = "Dropdowns", Size = Dim2(1, 0, 1, 0), ZIndex = 45 }, scaleFrame)
+	win.Notifications = new("Frame", { Name = "Notifications", Position = Offset(16, 16), Size = Offset(400, 600), ZIndex = 50 }, scaleFrame)
 	win:_buildWatermark(options)
 	win:_buildHotkeys()
 	win:_buildKeybindMenu()
@@ -2512,7 +2626,10 @@ function Blossom.new(options)
 	if options.Resizable ~= false then win:_buildResize() end
 	win:_placeOverlays()
 	win.WatermarkLayout()
-	table.insert(win.Connections, screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() win:_placeOverlays() end))
+table.insert(win.Connections, screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	win:_placeOverlays()
+	if win.WatermarkLayout then win.WatermarkLayout() end
+end))
 	win:_makeDraggable(root, holder, function(point) return not win:_overControl(point) end)
 	table.insert(win.Connections, UserInputService.InputBegan:Connect(function(input, processed)
 		if isClick(input) then
@@ -2625,6 +2742,7 @@ function Blossom.new(options)
 		newFader(win.Watermark):Show()
 		newFader(win.Hotkeys):Show()
 	end)
+    Mobile.setup(win)
 	return win
 end
 return Blossom
