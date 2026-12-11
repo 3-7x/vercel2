@@ -786,7 +786,7 @@ local function extractId(s)
 	-- no spaces, url decode (keep %26 and %3d), no spaces again
 	s = s:gsub("%s", ""):gsub("%%(%x%x)", function(h)
 		h = h:lower()
-		if h ~= "26" and h ~= "3d" then
+		if h ~= "26" and h ~= "3d" and h ~= "20" then
 			return string.char(tonumber(h, 16))
 		end
 	end):gsub("%s", "")
