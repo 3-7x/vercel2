@@ -1,4 +1,4 @@
--- https://github.com/EdgeIY
+-- https://github.com/EdgingIY
 
 local Players = game:GetService("Players")
 local StarterGui = game:GetService("StarterGui")
@@ -68,7 +68,7 @@ local function side(name, str, y)
 	return text("TextButton", main, name, str, dim(0, 275, 0, y), dim(0, 80, 0, 20), GREY)
 end
 
-text("TextLabel", main, "Title", "Edge's Audio Logger [+Decoder]", dim(0, 0, 0, 0), dim(0, 360, 0, 20), nil, { ZIndex = 2 })
+text("TextLabel", main, "Title", "EdgingReal", dim(0, 0, 0, 0), dim(0, 360, 0, 20), nil, { ZIndex = 2 })
 local closeBtn = text("TextButton", main, "Close", "X", dim(0, 0, 0, 0), dim(0, 20, 0, 20), DARK, { ZIndex = 2 })
 local minBtn = text("TextButton", main, "Minimize", "_", dim(0, 20, 0, 0), dim(0, 20, 0, 20), DARK, { ZIndex = 2 })
 
@@ -104,6 +104,7 @@ local function iconButton(name, y, image, offset)
 		Image = image, ImageRectSize = Vector2.new(48, 48), ImageRectOffset = offset,
 	})
 end
+-- icons from Lucide (https://lucide.dev) via https://github.com/latte-soft/lucide-roblox (48px sheet)
 local decodeBtn = iconButton("Decode", 0, "rbxassetid://16898613699", Vector2.new(918, 857))
 local clipBtn = iconButton("ClipCopy", 20, "rbxassetid://16898613044", Vector2.new(820, 563))
 
@@ -163,13 +164,9 @@ local function notify(msg)
 	})
 end
 
-local nameCache = {}
-local function assetName(id) -- yields; nil on failure
-	local cached = nameCache[id]
-	if cached then return cached end
+local function assetName(id)
 	local ok, res = pcall(Marketplace.GetProductInfo, Marketplace, id)
 	if ok and res then
-		nameCache[id] = res.Name
 		return res.Name
 	end
 	return nil
@@ -206,38 +203,27 @@ local function unhex(h)
 end
 
 local function extractId(s)
-	local plain = match(s, "^rbxassetid://(%d+)$") or match(s, "^%d+$")
-	if plain then return plain end
-
-	if find(s, " ", 1, true) then s = gsub(s, " +", "") end
-	if find(s, "%", 1, true) then
-		s = gsub(s, "%%(%x%x)", unhex)
-	end
-
-	local low = lower(s)
-	local at = match(low, "^.*()&id=") or match(low, "^.*()%?id=")
-	local id
-	if at then
-		id = match(s, "^[^&]*", at + 4)
-	else
-		id = match(low, "^rbxassetid://(.*)") or match(s, "^%d+$")
-	end
-	if id and find(id, "[\128-\255]") then
-		id = gsub(id, "[\128-\255]", "")
-	end
-	return id
+	s = gsub(s, " ", "")
+	s = gsub(s, "%%(%x%x)", unhex)
+	local id = match(s, "^.*&[iI][dD]=([^&]*)")
+		or match(s, "^.*%?[iI][dD]=([^&]*)")
+		or match(s, "^[rR][bB][xX][aA][sS][sS][eE][tT][iI][dD]://(.*)")
+		or match(s, "^%d+$")
+	return id and (gsub(id, "[\128-\255]", ""))
 end
 
 local ignore = {}
 for _, n in { "action_get_up", "uuhhh", "action_falling", "action_jump", "action_jump_land", "impact_water", "action_swim", "action_footsteps_plastic" } do
 	ignore["rbxasset://sounds/" .. n .. ".mp3"] = true
-	ignore["rbxasset://sounds/" .. n .. ".ogg"] = true
 end
 
-local entries,seen,current,shownId = {},{}
-local decoded,busy,session = false, false, 0
+local entries = {}
+local seen = {}
+local current
+local shownId
+local decoded, busy, session = false, false, 0
 
-local funct    ion setCanvas()
+local function setCanvas()
 	logs.CanvasSize = dim(0, 0, 0, #entries * ROW_H)
 end
 
@@ -384,7 +370,7 @@ autoBtn.MouseButton1Click:Connect(function()
 	end
 	autoConn = game.DescendantAdded:Connect(function(added)
 		if not isAudio(added) then return end
-		task.wait() -- SoundId may be set right after parenting
+		task.wait()
 		if not autoConn then return end
 		local bottom = logs.CanvasPosition.Y >= logs.CanvasSize.Y.Offset - 230
 		addSound(added, true)
@@ -413,7 +399,7 @@ local function save(onlySelected)
 		if e.selected or not onlySelected then
 			count += 1
 			out[#out + 1] = " [" .. count .. "] = {"
-			if #e.id >= 100000 then -- huge: id only
+			if #e.id >= 100000 then
 				out[#out + 1] = "                [ID] = " .. stripPrefix(e.id)
 			else
 				out[#out + 1] = "                [NAME] = " .. e.name
