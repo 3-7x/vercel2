@@ -1,1099 +1,549 @@
 -- https://github.com/EdgeIY
--- if u got here from my profile and stuff fuck u
 
-local AL = Instance.new("ScreenGui")
-local PopupFrame = Instance.new("Frame")
-local PopupFrame_2 = Instance.new("Frame")
-local Loadbar = Instance.new("TextButton")
-local Workspace = Instance.new("TextButton")
-local SS = Instance.new("TextButton")
-local Minimize = Instance.new("TextButton")
-local SA = Instance.new("TextButton")
-local Scan = Instance.new("TextLabel")
-local Lighting = Instance.new("TextButton")
-local Title = Instance.new("TextLabel")
-local Close = Instance.new("TextButton")
-local SoundS = Instance.new("TextButton")
-local ClrS = Instance.new("TextButton")
-local Settings = Instance.new("TextLabel")
-local Logs = Instance.new("ScrollingFrame")
-local Clr = Instance.new("TextButton")
-local All = Instance.new("TextButton")
-local AutoScan = Instance.new("TextButton")
-local Store = Instance.new("TextButton")
-local Info = Instance.new("ScrollingFrame")
-local Close_2 = Instance.new("TextButton")
-local TextLabel = Instance.new("TextLabel")
-local Body = Instance.new("ScrollingFrame")
-local BodyList = Instance.new("UIListLayout")
-local BodyPad = Instance.new("UIPadding")
-local IdTag = Instance.new("TextLabel")
-local InfoId = Instance.new("TextBox")
-local WsLabel = Instance.new("TextLabel")
-local ClipCopy = Instance.new("ImageButton")
-local Len = Instance.new("TextLabel")
-local IdPanel = Instance.new("Frame")
-local IdTitle = Instance.new("TextLabel")
-local IdClose = Instance.new("TextButton")
-local IdBox = Instance.new("TextBox")
-local Listen = Instance.new("TextButton")
-local Audio = Instance.new("Frame")
-local TextLabel_2 = Instance.new("TextLabel")
-local Click = Instance.new("TextButton")
-local ImageButton = Instance.new("ImageButton")
-local Decode = Instance.new("ImageButton")
+local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
+local Marketplace = game:GetService("MarketplaceService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
 
-AL.Name = "AL"
-AL.Parent = game.CoreGui
+local find, match, gsub, sub, lower, char = string.find, string.match, string.gsub, string.sub, string.lower, string.char
+local rgb, dim = Color3.fromRGB, UDim2.new
 
-PopupFrame.Name = "PopupFrame"
-PopupFrame.Parent = AL
-PopupFrame.Active = true
-PopupFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-PopupFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
-PopupFrame.BorderSizePixel = 0
-PopupFrame.Position = UDim2.new(0.5, -180, 0.5, -50)
-PopupFrame.Size = UDim2.new(0, 360, 0, 20)
-PopupFrame.ZIndex = 2
+local WHITE, DARK, MID, GREY = rgb(255, 255, 255), rgb(40, 40, 40), rgb(61, 61, 61), rgb(113, 113, 113)
+local GREEN = rgb(85, 255, 127)
+local BAR = "rbxasset://textures/blackBkg_square.png"
+local ROW_H = 20
 
-PopupFrame_2.Name = "PopupFrame"
-PopupFrame_2.Parent = PopupFrame
-PopupFrame_2.BackgroundColor3 = Color3.fromRGB(61, 61, 61)
-PopupFrame_2.BorderColor3 = Color3.fromRGB(0, 0, 0)
-PopupFrame_2.BorderSizePixel = 0
-PopupFrame_2.ClipsDescendants = true
-PopupFrame_2.Size = UDim2.new(0, 360, 0, 260)
+local function new(class, parent, props)
+	local o = Instance.new(class)
+	for k, v in props do
+		o[k] = v
+	end
+	o.Parent = parent
+	return o
+end
 
-Loadbar.Name = "Loadbar"
-Loadbar.Parent = PopupFrame_2
-Loadbar.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
-Loadbar.BorderColor3 = Color3.fromRGB(0, 170, 0)
-Loadbar.Size = UDim2.new(0, 0, 0, 20)
-Loadbar.Visible = false
-Loadbar.ZIndex = 3
-Loadbar.Font = Enum.Font.SourceSans
-Loadbar.Text = ""
-Loadbar.TextSize = 14.000
-
-Workspace.Name = "Workspace"
-Workspace.Parent = PopupFrame_2
-Workspace.BackgroundColor3 = Color3.fromRGB(113, 113, 113)
-Workspace.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Workspace.BorderSizePixel = 0
-Workspace.Position = UDim2.new(0, 275, 0, 144)
-Workspace.Size = UDim2.new(0, 80, 0, 20)
-Workspace.Font = Enum.Font.SourceSans
-Workspace.Text = "Workspace"
-Workspace.TextColor3 = Color3.fromRGB(255, 255, 255)
-Workspace.TextSize = 14.000
-
-SS.Name = "SS"
-SS.Parent = PopupFrame_2
-SS.BackgroundColor3 = Color3.fromRGB(113, 113, 113)
-SS.BorderColor3 = Color3.fromRGB(27, 42, 53)
-SS.BorderSizePixel = 0
-SS.Position = UDim2.new(0, 275, 0, 40)
-SS.Size = UDim2.new(0, 80, 0, 20)
-SS.Font = Enum.Font.SourceSans
-SS.Text = "Save Selected"
-SS.TextColor3 = Color3.fromRGB(255, 255, 255)
-SS.TextSize = 14.000
-
-Minimize.Name = "Minimize"
-Minimize.Parent = PopupFrame_2
-Minimize.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-Minimize.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Minimize.BorderSizePixel = 0
-Minimize.Position = UDim2.new(0, 20, 0, 0)
-Minimize.Size = UDim2.new(0, 20, 0, 20)
-Minimize.ZIndex = 2
-Minimize.Font = Enum.Font.SourceSans
-Minimize.Text = "_"
-Minimize.TextColor3 = Color3.fromRGB(255, 255, 255)
-Minimize.TextSize = 14.000
-
-SA.Name = "SA"
-SA.Parent = PopupFrame_2
-SA.BackgroundColor3 = Color3.fromRGB(113, 113, 113)
-SA.BorderColor3 = Color3.fromRGB(27, 42, 53)
-SA.BorderSizePixel = 0
-SA.Position = UDim2.new(0, 275, 0, 61)
-SA.Size = UDim2.new(0, 80, 0, 20)
-SA.Font = Enum.Font.SourceSans
-SA.Text = "Save All"
-SA.TextColor3 = Color3.fromRGB(255, 255, 255)
-SA.TextSize = 14.000
-
-Scan.Name = "Scan"
-Scan.Parent = PopupFrame_2
-Scan.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-Scan.BackgroundTransparency = 1.000
-Scan.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Scan.Position = UDim2.new(0, 275, 0, 124)
-Scan.Size = UDim2.new(0, 80, 0, 20)
-Scan.Font = Enum.Font.SourceSans
-Scan.Text = "Scan:"
-Scan.TextColor3 = Color3.fromRGB(255, 255, 255)
-Scan.TextSize = 14.000
-
-Lighting.Name = "Lighting"
-Lighting.Parent = PopupFrame_2
-Lighting.BackgroundColor3 = Color3.fromRGB(113, 113, 113)
-Lighting.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Lighting.BorderSizePixel = 0
-Lighting.Position = UDim2.new(0, 275, 0, 165)
-Lighting.Size = UDim2.new(0, 80, 0, 20)
-Lighting.Font = Enum.Font.SourceSans
-Lighting.Text = "Lighting"
-Lighting.TextColor3 = Color3.fromRGB(255, 255, 255)
-Lighting.TextSize = 14.000
-
-Title.Name = "Title"
-Title.Parent = PopupFrame_2
-Title.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-Title.BackgroundTransparency = 1.000
-Title.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Title.Size = UDim2.new(0, 360, 0, 20)
-Title.ZIndex = 2
-Title.Font = Enum.Font.SourceSans
-Title.Text = "Edgings Audio Edger"
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.TextSize = 14.000
-
-Close.Name = "Close"
-Close.Parent = PopupFrame_2
-Close.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-Close.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Close.BorderSizePixel = 0
-Close.Size = UDim2.new(0, 20, 0, 20)
-Close.ZIndex = 2
-Close.Font = Enum.Font.SourceSans
-Close.Text = "X"
-Close.TextColor3 = Color3.fromRGB(255, 255, 255)
-Close.TextSize = 14.000
-
-SoundS.Name = "SoundS"
-SoundS.Parent = PopupFrame_2
-SoundS.BackgroundColor3 = Color3.fromRGB(113, 113, 113)
-SoundS.BorderColor3 = Color3.fromRGB(27, 42, 53)
-SoundS.BorderSizePixel = 0
-SoundS.Position = UDim2.new(0, 275, 0, 186)
-SoundS.Size = UDim2.new(0, 80, 0, 20)
-SoundS.Font = Enum.Font.SourceSans
-SoundS.Text = "SoundService"
-SoundS.TextColor3 = Color3.fromRGB(255, 255, 255)
-SoundS.TextSize = 14.000
-
-ClrS.Name = "ClrS"
-ClrS.Parent = PopupFrame_2
-ClrS.BackgroundColor3 = Color3.fromRGB(113, 113, 113)
-ClrS.BorderColor3 = Color3.fromRGB(27, 42, 53)
-ClrS.BorderSizePixel = 0
-ClrS.Position = UDim2.new(0, 275, 0, 82)
-ClrS.Size = UDim2.new(0, 80, 0, 20)
-ClrS.Font = Enum.Font.SourceSans
-ClrS.Text = "Clr Selected"
-ClrS.TextColor3 = Color3.fromRGB(255, 255, 255)
-ClrS.TextSize = 14.000
-
-Settings.Name = "Settings"
-Settings.Parent = PopupFrame_2
-Settings.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-Settings.BackgroundTransparency = 1.000
-Settings.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Settings.Position = UDim2.new(0, 275, 0, 20)
-Settings.Size = UDim2.new(0, 80, 0, 20)
-Settings.Font = Enum.Font.SourceSans
-Settings.Text = "Settings:"
-Settings.TextColor3 = Color3.fromRGB(255, 255, 255)
-Settings.TextSize = 14.000
-
-Logs.Name = "Logs"
-Logs.Parent = PopupFrame_2
-Logs.BackgroundColor3 = Color3.fromRGB(113, 113, 113)
-Logs.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Logs.BorderSizePixel = 0
-Logs.Position = UDim2.new(0, 5, 0, 25)
-Logs.Size = UDim2.new(0, 265, 0, 230)
-Logs.BottomImage = "rbxasset://textures/blackBkg_square.png"
-Logs.CanvasSize = UDim2.new(0, 0, 0, 0)
-Logs.MidImage = "rbxasset://textures/blackBkg_square.png"
-Logs.ScrollBarThickness = 10
-Logs.TopImage = "rbxasset://textures/blackBkg_square.png"
-
-Clr.Name = "Clr"
-Clr.Parent = PopupFrame_2
-Clr.BackgroundColor3 = Color3.fromRGB(113, 113, 113)
-Clr.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Clr.BorderSizePixel = 0
-Clr.Position = UDim2.new(0, 275, 0, 103)
-Clr.Size = UDim2.new(0, 80, 0, 20)
-Clr.Font = Enum.Font.SourceSans
-Clr.Text = "Clr Unselected"
-Clr.TextColor3 = Color3.fromRGB(255, 255, 255)
-Clr.TextSize = 14.000
-
-All.Name = "All"
-All.Parent = PopupFrame_2
-All.BackgroundColor3 = Color3.fromRGB(113, 113, 113)
-All.BorderColor3 = Color3.fromRGB(27, 42, 53)
-All.BorderSizePixel = 0
-All.Position = UDim2.new(0, 275, 0, 207)
-All.Size = UDim2.new(0, 80, 0, 20)
-All.Font = Enum.Font.SourceSans
-All.Text = "Game"
-All.TextColor3 = Color3.fromRGB(255, 255, 255)
-All.TextSize = 14.000
-
-AutoScan.Name = "AutoScan"
-AutoScan.Parent = PopupFrame_2
-AutoScan.BackgroundColor3 = Color3.fromRGB(113, 113, 113)
-AutoScan.BorderColor3 = Color3.fromRGB(27, 42, 53)
-AutoScan.BorderSizePixel = 0
-AutoScan.Position = UDim2.new(0, 275, 0, 228)
-AutoScan.Size = UDim2.new(0, 80, 0, 20)
-AutoScan.Font = Enum.Font.SourceSans
-AutoScan.Text = "Auto Scan"
-AutoScan.TextColor3 = Color3.fromRGB(255, 255, 255)
-AutoScan.TextSize = 14.000
-
-Store.Name = "Store"
-Store.Parent = PopupFrame_2
-Store.BackgroundColor3 = Color3.fromRGB(113, 113, 113)
-Store.BackgroundTransparency = 0.500
-Store.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Store.BorderSizePixel = 0
-Store.Position = UDim2.new(0, 5, 0, 25)
-Store.Size = UDim2.new(0, 265, 0, 230)
-Store.Visible = false
-Store.Font = Enum.Font.SourceSans
-Store.Text = ""
-Store.TextColor3 = Color3.fromRGB(0, 0, 0)
-Store.TextScaled = true
-Store.TextSize = 14.000
-Store.TextTransparency = 0.500
-Store.TextWrapped = true
-
-Info.Name = "Info"
-Info.Parent = PopupFrame_2
-Info.BackgroundColor3 = Color3.fromRGB(113, 113, 113)
-Info.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Info.BorderSizePixel = 0
-Info.Position = UDim2.new(0, 5, 0, 25)
-Info.Size = UDim2.new(0, 265, 0, 230)
-Info.Visible = false
-Info.BottomImage = "rbxasset://textures/blackBkg_square.png"
-Info.CanvasSize = UDim2.new(0, 0, 0, 0)
-Info.MidImage = "rbxasset://textures/blackBkg_square.png"
-Info.ScrollBarThickness = 10
-Info.TopImage = "rbxasset://textures/blackBkg_square.png"
-
-Close_2.Name = "Close"
-Close_2.Parent = Info
-Close_2.BackgroundColor3 = Color3.fromRGB(61, 61, 61)
-Close_2.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Close_2.BorderSizePixel = 0
-Close_2.Size = UDim2.new(0, 20, 0, 20)
-Close_2.ZIndex = 2
-Close_2.Font = Enum.Font.SourceSans
-Close_2.Text = "X"
-Close_2.TextColor3 = Color3.fromRGB(255, 255, 255)
-Close_2.TextSize = 14.000
-
--- info text: name / id / workspace stacked (same look as before, centered), the raw id has its own textbox
--- and everything scrolls if the id is huge
-Body.Name = "Body"
-Body.Parent = Info
-Body.BackgroundTransparency = 1.000
-Body.BorderSizePixel = 0
-Body.Size = UDim2.new(1, 0, 1, 0)
-Body.CanvasSize = UDim2.new(0, 0, 0, 0)
-Body.BottomImage = "rbxasset://textures/blackBkg_square.png"
-Body.MidImage = "rbxasset://textures/blackBkg_square.png"
-Body.TopImage = "rbxasset://textures/blackBkg_square.png"
-Body.ScrollBarThickness = 10
-
-BodyList.Parent = Body
-BodyList.SortOrder = Enum.SortOrder.LayoutOrder
-BodyList.Padding = UDim.new(0, 12)
-
-BodyPad.Parent = Body
-BodyPad.PaddingLeft = UDim.new(0, 16)
-BodyPad.PaddingTop = UDim.new(0, 20)
-
-TextLabel.Parent = Body
-TextLabel.LayoutOrder = 1
-TextLabel.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-TextLabel.BackgroundTransparency = 1.000
-TextLabel.BorderColor3 = Color3.fromRGB(27, 42, 53)
-TextLabel.Size = UDim2.new(1, -32, 0, 0)
-TextLabel.AutomaticSize = Enum.AutomaticSize.Y
-TextLabel.Font = Enum.Font.SourceSans
-TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-TextLabel.TextSize = 14.000
-TextLabel.TextWrapped = true
-
-IdTag.Name = "IdTag"
-IdTag.Parent = Body
-IdTag.LayoutOrder = 2
-IdTag.BackgroundTransparency = 1.000
-IdTag.BorderSizePixel = 0
-IdTag.Size = UDim2.new(1, -32, 0, 0)
-IdTag.AutomaticSize = Enum.AutomaticSize.Y
-IdTag.Font = Enum.Font.SourceSans
-IdTag.Text = "ID:"
-IdTag.TextColor3 = Color3.fromRGB(255, 255, 255)
-IdTag.TextSize = 14.000
-
-InfoId.Name = "InfoId"
-InfoId.Parent = Body
-InfoId.LayoutOrder = 3
-InfoId.BackgroundTransparency = 1.000
-InfoId.BorderSizePixel = 0
-InfoId.Size = UDim2.new(1, -32, 0, 0)
-InfoId.AutomaticSize = Enum.AutomaticSize.Y
-InfoId.ClearTextOnFocus = false
-InfoId.MultiLine = true
-InfoId.TextWrapped = true
-InfoId.TextXAlignment = Enum.TextXAlignment.Center
-InfoId.TextYAlignment = Enum.TextYAlignment.Top
-InfoId.Font = Enum.Font.SourceSans
-InfoId.Text = ""
-InfoId.TextColor3 = Color3.fromRGB(255, 255, 255)
-InfoId.TextSize = 14.000
-
-WsLabel.Name = "WsLabel"
-WsLabel.Parent = Body
-WsLabel.LayoutOrder = 4
-WsLabel.BackgroundTransparency = 1.000
-WsLabel.BorderSizePixel = 0
-WsLabel.Size = UDim2.new(1, -32, 0, 0)
-WsLabel.AutomaticSize = Enum.AutomaticSize.Y
-WsLabel.Font = Enum.Font.SourceSans
-WsLabel.Text = ""
-WsLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-WsLabel.TextSize = 14.000
-WsLabel.TextWrapped = true
-
-Listen.Name = "Listen"
-Listen.Parent = Info
-Listen.BackgroundColor3 = Color3.fromRGB(61, 61, 61)
-Listen.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Listen.BorderSizePixel = 0
-Listen.Position = UDim2.new(0, 20, 0, 0)
-Listen.Size = UDim2.new(0, 50, 0, 20)
-Listen.ZIndex = 2
-Listen.Font = Enum.Font.SourceSans
-Listen.Text = "Listen"
-Listen.TextColor3 = Color3.fromRGB(255, 255, 255)
-Listen.TextSize = 14.000
-
-Decode.Name = "Decode"
-Decode.Parent = Info
-Decode.BackgroundColor3 = Color3.fromRGB(61, 61, 61)
-Decode.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Decode.BorderSizePixel = 0
-Decode.AnchorPoint = Vector2.new(1, 0)
-Decode.Position = UDim2.new(1, 0, 0, 0)
-Decode.Size = UDim2.new(0, 20, 0, 20)
-Decode.ZIndex = 2
--- "search" icon from Lucide (https://lucide.dev) via https://github.com/latte-soft/lucide-roblox (48px sheet)
-Decode.Image = "rbxassetid://16898613699"
-Decode.ImageRectSize = Vector2.new(48, 48)
-Decode.ImageRectOffset = Vector2.new(918, 857)
-Decode.ImageColor3 = Color3.fromRGB(255, 255, 255)
-
--- "clipboard-copy" icon from Lucide (https://lucide.dev) via https://github.com/latte-soft/lucide-roblox (48px sheet)
-ClipCopy.Name = "ClipCopy"
-ClipCopy.Parent = Info
-ClipCopy.BackgroundColor3 = Color3.fromRGB(61, 61, 61)
-ClipCopy.BorderColor3 = Color3.fromRGB(27, 42, 53)
-ClipCopy.BorderSizePixel = 0
-ClipCopy.AnchorPoint = Vector2.new(1, 0)
-ClipCopy.Position = UDim2.new(1, 0, 0, 20)
-ClipCopy.Size = UDim2.new(0, 20, 0, 20)
-ClipCopy.ZIndex = 2
-ClipCopy.Image = "rbxassetid://16898613044"
-ClipCopy.ImageRectSize = Vector2.new(48, 48)
-ClipCopy.ImageRectOffset = Vector2.new(820, 563)
-ClipCopy.ImageColor3 = Color3.fromRGB(255, 255, 255)
-
--- id popup (sits next to the main window, child of the drag frame so it moves with it)
-IdPanel.Name = "IdPanel"
-IdPanel.Parent = PopupFrame
-IdPanel.BackgroundColor3 = Color3.fromRGB(61, 61, 61)
-IdPanel.BorderColor3 = Color3.fromRGB(0, 0, 0)
-IdPanel.BorderSizePixel = 0
-IdPanel.Position = UDim2.new(0, 365, 0, 0)
-IdPanel.Size = UDim2.new(0, 250, 0, 150)
-IdPanel.Visible = false
-
-IdTitle.Name = "IdTitle"
-IdTitle.Parent = IdPanel
-IdTitle.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-IdTitle.BorderSizePixel = 0
-IdTitle.Size = UDim2.new(1, 0, 0, 20)
-IdTitle.ZIndex = 2
-IdTitle.Font = Enum.Font.SourceSans
-IdTitle.Text = "ID"
-IdTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
-IdTitle.TextSize = 14.000
-
-IdClose.Name = "IdClose"
-IdClose.Parent = IdPanel
-IdClose.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-IdClose.BorderSizePixel = 0
-IdClose.Size = UDim2.new(0, 20, 0, 20)
-IdClose.ZIndex = 3
-IdClose.Font = Enum.Font.SourceSans
-IdClose.Text = "X"
-IdClose.TextColor3 = Color3.fromRGB(255, 255, 255)
-IdClose.TextSize = 14.000
-
-IdBox.Name = "IdBox"
-IdBox.Parent = IdPanel
-IdBox.BackgroundColor3 = Color3.fromRGB(113, 113, 113)
-IdBox.BorderSizePixel = 0
-IdBox.Position = UDim2.new(0, 5, 0, 25)
-IdBox.Size = UDim2.new(1, -10, 1, -30)
-IdBox.ClearTextOnFocus = false
-IdBox.MultiLine = true
-IdBox.TextWrapped = true
-IdBox.TextXAlignment = Enum.TextXAlignment.Left
-IdBox.TextYAlignment = Enum.TextYAlignment.Top
-IdBox.Font = Enum.Font.SourceSans
-IdBox.Text = ""
-IdBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-IdBox.TextSize = 14.000
-
-Audio.Name = "Audio"
-Audio.Parent = PopupFrame_2
-Audio.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-Audio.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Audio.BorderSizePixel = 0
-Audio.Size = UDim2.new(0, 265, 0, 20)
-Audio.Visible = false
-
-TextLabel_2.Parent = Audio
-TextLabel_2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-TextLabel_2.BackgroundTransparency = 1.000
-TextLabel_2.BorderColor3 = Color3.fromRGB(27, 42, 53)
-TextLabel_2.BorderSizePixel = 0
-TextLabel_2.Position = UDim2.new(0, 20, 0, 0)
-TextLabel_2.Size = UDim2.new(0, 245, 0, 20)
-TextLabel_2.Font = Enum.Font.SourceSans
-TextLabel_2.Text = "Loading..."
-TextLabel_2.TextColor3 = Color3.fromRGB(255, 255, 255)
-TextLabel_2.TextSize = 14.000
-TextLabel_2.TextStrokeColor3 = Color3.fromRGB(255, 255, 255)
-
-Len.Name = "Len"
-Len.Parent = Audio
-Len.BackgroundTransparency = 1.000
-Len.BorderSizePixel = 0
-Len.Position = UDim2.new(1, -46, 0, 0)
-Len.Size = UDim2.new(0, 32, 0, 20)
-Len.Visible = false
-Len.Font = Enum.Font.SourceSans
-Len.Text = ""
-Len.TextColor3 = Color3.fromRGB(200, 200, 200)
-Len.TextSize = 11.000
-Len.TextXAlignment = Enum.TextXAlignment.Right
-
-Click.Name = "Click"
-Click.Parent = Audio
-Click.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-Click.BackgroundTransparency = 1.000
-Click.BorderColor3 = Color3.fromRGB(27, 42, 53)
-Click.BorderSizePixel = 0
-Click.Position = UDim2.new(0, 20, 0, 0)
-Click.Size = UDim2.new(0, 245, 0, 20)
-Click.Font = Enum.Font.SourceSans
-Click.Text = ""
-Click.TextColor3 = Color3.fromRGB(0, 0, 0)
-Click.TextSize = 14.000
-
-ImageButton.Parent = Audio
-ImageButton.BackgroundColor3 = Color3.fromRGB(211, 211, 211)
-ImageButton.BackgroundTransparency = 1.000
-ImageButton.BorderColor3 = Color3.fromRGB(27, 42, 53)
-ImageButton.BorderSizePixel = 0
-ImageButton.Size = UDim2.new(0, 20, 0, 20)
-ImageButton.Image = "rbxassetid://64942289"
-
-
-wait(0.2)
-GUI = AL.PopupFrame.PopupFrame
-pos = 0
-
-ignore = {
-	"rbxasset://sounds/action_get_up.mp3",
-	"rbxasset://sounds/uuhhh.mp3",
-	"rbxasset://sounds/action_falling.mp3",
-	"rbxasset://sounds/action_jump.mp3",
-	"rbxasset://sounds/action_jump_land.mp3",
-	"rbxasset://sounds/impact_water.mp3",
-	"rbxasset://sounds/action_swim.mp3",
-	"rbxasset://sounds/action_footsteps_plastic.mp3"
-}
-
-GUI.Close.MouseButton1Click:connect(function()
-	IdPanel.Visible = false
-	GUI:TweenSize(UDim2.new(0, 360, 0, 0),"Out","Quad",0.5,true) wait(0.6)
-	GUI.Parent:TweenSize(UDim2.new(0, 0, 0, 20),"Out","Quad",0.5,true) wait(0.6)
-	itemadded:Disconnect()
-	AL:Destroy()
-end)
-
-local min = false
-GUI.Minimize.MouseButton1Click:connect(function()
-	if min == false then
-		IdPanel.Visible = false
-		GUI:TweenSize(UDim2.new(0, 360, 0, 20),"Out","Quad",0.5,true) min = true
+local function text(class, parent, name, str, pos, size, bg, extra)
+	local o = Instance.new(class)
+	o.Name = name
+	o.Text = str
+	o.Position = pos
+	o.Size = size
+	o.Font = Enum.Font.SourceSans
+	o.TextSize = 14
+	o.TextColor3 = WHITE
+	o.BorderSizePixel = 0
+	if bg then
+		o.BackgroundColor3 = bg
 	else
-		GUI:TweenSize(UDim2.new(0, 360, 0, 260),"Out","Quad",0.5,true) min = false
+		o.BackgroundTransparency = 1
 	end
-end)
-
-function printTable(tbl)
-	if type(tbl) ~= 'table' then return nil end
-	local depthCount = -15
-
-	local function run(val, inPrefix)
-		depthCount = depthCount + 15
-		-- if inPrefix then print(string.rep(' ', depthCount) .. '{') end
-		for i,v in pairs(val) do
-			if type(v) == 'table' then
-				-- print(string.rep(' ', depthCount) .. ' [' .. tostring(i) .. '] = {')
-				GUI.Store.Text = GUI.Store.Text..'\n'..string.rep(' ', depthCount) .. ' [' .. tostring(i) .. '] = {'
-				run(v, false)
-				wait()
-			else
-				-- print(string.rep(' ', depthCount) .. ' [' .. tostring(i) .. '] = ' .. tostring(v))
-				GUI.Store.Text = GUI.Store.Text..'\n'..string.rep(' ', depthCount) .. ' [' .. tostring(i) .. '] = ' .. tostring(v)
-				wait()
-			end
+	if extra then
+		for k, v in extra do
+			o[k] = v
 		end
-		-- print(string.rep(' ', depthCount) .. '}')
-		depthCount = depthCount - 15
 	end
-	run(tbl, true)
+	o.Parent = parent
+	return o
 end
 
-function refreshlist()
-	pos = 0
-	GUI.Logs.CanvasSize = UDim2.new(0,0,0,0)
-	for i,v in pairs(GUI.Logs:GetChildren()) do
-		v.Position = UDim2.new(0,0,0, pos)
-		GUI.Logs.CanvasSize = UDim2.new(0,0,0, pos+20)
-		pos = pos+20
-	end
+local gui = Instance.new("ScreenGui")
+gui.Name = "AL"
+
+local root = new("Frame", gui, {
+	Name = "PopupFrame", Active = true, BackgroundColor3 = DARK, BorderSizePixel = 0,
+	Position = dim(0.5, -180, 0.5, -50), Size = dim(0, 360, 0, 20), ZIndex = 2,
+})
+local main = new("Frame", root, {
+	Name = "PopupFrame", BackgroundColor3 = MID, BorderSizePixel = 0,
+	ClipsDescendants = true, Size = dim(0, 360, 0, 260),
+})
+
+local loadbar = new("Frame", main, {
+	Name = "Loadbar", BackgroundColor3 = rgb(0, 170, 0), BorderSizePixel = 0,
+	Size = dim(0, 0, 0, 20), Visible = false, ZIndex = 3,
+})
+
+local function side(name, str, y)
+	return text("TextButton", main, name, str, dim(0, 275, 0, y), dim(0, 80, 0, 20), GREY)
 end
 
-function isAudio(i)
-	return i:IsA("Sound") or i:IsA("AudioPlayer")
+text("TextLabel", main, "Title", "Edge's Audio Logger [+Decoder]", dim(0, 0, 0, 0), dim(0, 360, 0, 20), nil, { ZIndex = 2 })
+local closeBtn = text("TextButton", main, "Close", "X", dim(0, 0, 0, 0), dim(0, 20, 0, 20), DARK, { ZIndex = 2 })
+local minBtn = text("TextButton", main, "Minimize", "_", dim(0, 20, 0, 0), dim(0, 20, 0, 20), DARK, { ZIndex = 2 })
+
+text("TextLabel", main, "Settings", "Settings:", dim(0, 275, 0, 20), dim(0, 80, 0, 20))
+local saveSel = side("SS", "Save Selected", 40)
+local saveAll = side("SA", "Save All", 61)
+local clrSel = side("ClrS", "Clr Selected", 82)
+local clrUnsel = side("Clr", "Clr Unselected", 103)
+text("TextLabel", main, "Scan", "Scan:", dim(0, 275, 0, 124), dim(0, 80, 0, 20))
+local scanWorkspace = side("Workspace", "Workspace", 144)
+local scanLighting = side("Lighting", "Lighting", 165)
+local scanSounds = side("SoundS", "SoundService", 186)
+local scanGame = side("All", "Game", 207)
+local autoBtn = side("AutoScan", "Auto Scan", 228)
+
+local function scroller(name, visible)
+	return new("ScrollingFrame", main, {
+		Name = name, Visible = visible, BackgroundColor3 = GREY, BorderSizePixel = 0,
+		Position = dim(0, 5, 0, 25), Size = dim(0, 265, 0, 230), CanvasSize = dim(0, 0, 0, 0),
+		ScrollBarThickness = 10, TopImage = BAR, MidImage = BAR, BottomImage = BAR,
+	})
 end
+local logs = scroller("Logs", true)
+local info = scroller("Info", false)
 
-function audioId(i)
-	if i:IsA("AudioPlayer") then
-		return i.AssetId
-	end
-	return i.SoundId
+local infoClose = text("TextButton", info, "Close", "X", dim(0, 0, 0, 0), dim(0, 20, 0, 20), MID, { ZIndex = 2 })
+local listenBtn = text("TextButton", info, "Listen", "Listen", dim(0, 20, 0, 0), dim(0, 50, 0, 20), MID, { ZIndex = 2 })
+
+local function iconButton(name, y, image, offset)
+	return new("ImageButton", info, {
+		Name = name, BackgroundColor3 = MID, BorderSizePixel = 0, ZIndex = 2,
+		AnchorPoint = Vector2.new(1, 0), Position = dim(1, 0, 0, y), Size = dim(0, 20, 0, 20),
+		Image = image, ImageRectSize = Vector2.new(48, 48), ImageRectOffset = offset,
+	})
 end
+local decodeBtn = iconButton("Decode", 0, "rbxassetid://16898613699", Vector2.new(918, 857))
+local clipBtn = iconButton("ClipCopy", 20, "rbxassetid://16898613044", Vector2.new(820, 563))
 
-function FindTable(Table, Name)
-	for i,v in pairs(Table) do
-		if v == Name then
-			return true
-		end end
-	return false
+local body = new("ScrollingFrame", info, {
+	Name = "Body", BackgroundTransparency = 1, BorderSizePixel = 0, Size = dim(1, 0, 1, 0),
+	CanvasSize = dim(0, 0, 0, 0), ScrollBarThickness = 10, TopImage = BAR, MidImage = BAR, BottomImage = BAR,
+})
+local bodyList = new("UIListLayout", body, { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 12) })
+local bodyPad = new("UIPadding", body, { PaddingLeft = UDim.new(0, 16), PaddingTop = UDim.new(0, 20) })
+
+local function stacked(class, name, order, str)
+	local o = text(class, nil, name, str, dim(0, 0, 0, 0), dim(1, -32, 0, 0))
+	o.LayoutOrder = order
+	o.AutomaticSize = Enum.AutomaticSize.Y
+	o.TextWrapped = true
+	o.Parent = body
+	return o
 end
+local nameLabel = stacked("TextLabel", "TextLabel", 1, "")
+stacked("TextLabel", "IdTag", 2, "ID:")
+local infoId = stacked("TextBox", "InfoId", 3, "")
+infoId.ClearTextOnFocus = false
+infoId.MultiLine = true
+infoId.TextYAlignment = Enum.TextYAlignment.Top
+local wsLabel = stacked("TextLabel", "WsLabel", 4, "")
 
-local MarketplaceService = game:GetService("MarketplaceService")
-local seen = {} -- ids already listed (not keyed on the row Name, giant ids don't belong in instance names)
-local cur -- {name, sid, ws} of the audio shown in the info view
+local idPanel = new("Frame", root, {
+	Name = "IdPanel", BackgroundColor3 = MID, BorderSizePixel = 0,
+	Position = dim(0, 365, 0, 0), Size = dim(0, 250, 0, 150), Visible = false,
+})
+text("TextLabel", idPanel, "IdTitle", "ID", dim(0, 0, 0, 0), dim(1, 0, 0, 20), DARK, { ZIndex = 2 })
+local idClose = text("TextButton", idPanel, "IdClose", "X", dim(0, 0, 0, 0), dim(0, 20, 0, 20), DARK, { ZIndex = 3 })
+local idBox = text("TextBox", idPanel, "IdBox", "", dim(0, 5, 0, 25), dim(1, -10, 1, -30), GREY, {
+	ClearTextOnFocus = false, MultiLine = true, TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
+})
 
-local function notify(text)
-	game:FindService('StarterGui'):SetCore('SendNotification', {
-		Title = 'Audio Logger',
-		Text = text,
-		Icon = 'http://www.roblox.com/asset/?id=176572847',
-		Duration = 5,
+local template = new("Frame", nil, {
+	Name = "Audio", BackgroundColor3 = rgb(50, 50, 50), BorderSizePixel = 0, Size = dim(0, 265, 0, ROW_H),
+})
+text("TextLabel", template, "TextLabel", "Loading...", dim(0, 20, 0, 0), dim(0, 245, 0, 20))
+text("TextButton", template, "Click", "", dim(0, 20, 0, 0), dim(0, 245, 0, 20))
+text("TextLabel", template, "Len", "", dim(1, -46, 0, 0), dim(0, 32, 0, ROW_H), nil, {
+	Visible = false, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right,
+})
+new("ImageButton", template, {
+	Name = "ImageButton", BackgroundColor3 = rgb(211, 211, 211), BackgroundTransparency = 1,
+	BorderSizePixel = 0, Size = dim(0, 20, 0, 20), Image = "rbxassetid://64942289",
+})
+
+gui.Parent = game:GetService("CoreGui")
+
+local function notify(msg)
+	StarterGui:SetCore("SendNotification", {
+		Title = "Audio Logger", Text = msg,
+		Icon = "http://www.roblox.com/asset/?id=176572847", Duration = 5,
 	})
 end
 
--- length marker next to long ids: {min length, label, red?}  (length = whole SoundId incl. the url / rbxassetid://)
+local nameCache = {}
+local function assetName(id) -- yields; nil on failure
+	local cached = nameCache[id]
+	if cached then return cached end
+	local ok, res = pcall(Marketplace.GetProductInfo, Marketplace, id)
+	if ok and res then
+		nameCache[id] = res.Name
+		return res.Name
+	end
+	return nil
+end
+
 local TAGS = {
-	{199900, "200k", true},
-	{150000, "150k+", true},
-	{100000, "100k+"},
-	{50000, "50k+"},
-	{10000, "10k+"},
-	{5000, "5k+"},
-	{1000, "1k+"},
-	{500, "500+"},
-	{100, "100+"},
+	{ 199900, "200k", true }, { 150000, "150k+", true }, { 100000, "100k+" }, { 50000, "50k+" },
+	{ 10000, "10k+" }, { 5000, "5k+" }, { 1000, "1k+" }, { 500, "500+" }, { 100, "100+" },
 }
 local function lenTag(n)
-	if n <= 50 then return nil end
-	for _, t in ipairs(TAGS) do
+	if n < 100 then return nil end
+	for _, t in TAGS do
 		if n >= t[1] then return t[2], t[3] end
 	end
+	return nil
 end
 
--- the actual id: everything after "rbxassetid://" or "...?id=" / "...&id="
 local function stripPrefix(s)
-	local head = s:sub(1, 150):lower()
-	local _, e = head:find("[?&]id=")
-	if e then return s:sub(e + 1) end
-	local _, e2 = head:find("^rbxassetid://")
-	if e2 then return s:sub(e2 + 1) end
-	return s
+	local head = lower(sub(s, 1, 150))
+	local _, e = find(head, "[?&]id=")
+	if not e then
+		_, e = find(head, "^rbxassetid://")
+	end
+	return if e then sub(s, e + 1) else s
 end
 
--- name / workspace go in their labels, the raw id in its own textbox (never cut)
-local function renderInfo(name, sid, ws)
-	GUI.Info.Body.TextLabel.Text = "Name: " .. name
-	GUI.Info.Body.WsLabel.Text = "Workspace Name:\n" .. ws
-	local shown = stripPrefix(sid)
-	if not pcall(function() GUI.Info.Body.InfoId.Text = shown end) then
-		notify('Could not show this ID')
+local KEEP = { [0x26] = true, [0x3d] = true, [0x20] = true }
+local function unhex(h)
+	local n = tonumber(h, 16)
+	if not KEEP[n] then
+		return char(n)
 	end
-	GUI.Info.Body.CanvasPosition = Vector2.new(0, 0)
+	return nil
 end
-
--- keep the block centered like before while it is short, scroll once it is taller than the view
-local function relayout()
-	local view = Body.AbsoluteSize.Y
-	local content = BodyList.AbsoluteContentSize.Y
-	local top = math.max(20, math.floor((view - content) / 2))
-	BodyPad.PaddingTop = UDim.new(0, top)
-	Body.CanvasSize = UDim2.new(0, 0, 0, content + top + 6)
-end
-BodyList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(relayout)
-Body:GetPropertyChangedSignal("AbsoluteSize"):Connect(relayout)
-
-local function setIdBox()
-	if not IdPanel.Visible then return end
-	local text = stripPrefix(selectedaudio or "")
-	if not pcall(function() IdBox.Text = text end) then
-		notify('Could not show this ID')
-	end
-end
-
-local function showInfo(name, sid, ws)
-	cur = {name = name, sid = sid, ws = ws}
-	selectedaudio = sid
-	renderInfo(name, sid, ws)
-	GUI.Info.Visible = true
-end
-
--- builds the save text directly (no Store textbox, no per-line waits, a 200k id would freeze that)
--- ids with 100k+ chars are saved as ONLY the id, no name
-local function buildText(list)
-	local out = {}
-	local sp = string.rep(' ', 15)
-	for i, v in ipairs(list) do
-		out[#out + 1] = '\n [' .. i .. '] = {'
-		if #v.ID >= 100000 then
-			out[#out + 1] = '\n' .. sp .. ' [ID] = ' .. stripPrefix(v.ID)
-		else
-			out[#out + 1] = '\n' .. sp .. ' [NAME] = ' .. tostring(v.NAME)
-			out[#out + 1] = '\n' .. sp .. ' [ID] = ' .. tostring(v.ID)
-		end
-	end
-	return table.concat(out)
-end
-
-function writefileExploit()
-	if writefile then
-		return true
-	end
-end
-
-writeaudio = {}
-running = false
-GUI.SS.MouseButton1Click:connect(function()
-	if writefileExploit() then
-		if running == false then
-			GUI.Loadbar.Visible = true running = true
-			GUI.Loadbar:TweenSize(UDim2.new(0, 360, 0, 20),"Out","Quad",0.5,true) wait(0.3)
-			for _, child in pairs(GUI.Logs:GetChildren()) do
-				if child:FindFirstChild('ImageButton') then local bttn = child:FindFirstChild('ImageButton')
-					if bttn.BackgroundTransparency == 0 then
-						writeaudio[#writeaudio + 1] = {NAME = child.NAME.Value, ID = child.ID.Value}
-					end
-				end
-			end
-			local savetext = buildText(writeaudio)
-			local filename = 0
-			local function write()
-				local file
-				pcall(function() file = readfile("Audios"..filename..".txt") end)
-				if file then
-					filename = filename+1
-					write()
-				else
-					local text = savetext
-					text = text:gsub('\n', '\r\n')
-					writefile("Audios"..filename..".txt", text)
-				end
-			end
-			write()
-			for rep = 1,10 do
-				GUI.Loadbar.BackgroundTransparency = GUI.Loadbar.BackgroundTransparency + 0.1
-				wait(0.05)
-			end
-			GUI.Loadbar.Visible = false
-			GUI.Loadbar.BackgroundTransparency = 0
-			GUI.Loadbar.Size = UDim2.new(0, 0, 0, 20)
-			running = false
-			writeaudio = {}
-			game:FindService('StarterGui'):SetCore('SendNotification', {
-				Title = 'Audio Logger',
-				Text = 'Saved audios\n(Audios'..filename..'.txt)',
-				Icon = 'http://www.roblox.com/asset/?id=176572847',
-				Duration = 5,
-			})
-		end
-	else
-		game:FindService('StarterGui'):SetCore('SendNotification', {
-			Title = 'Audio Logger',
-			Text = 'Exploit cannot writefile :(',
-			Icon = 'http://www.roblox.com/asset/?id=176572847',
-			Duration = 5,
-		})
-	end
-end)
-
-GUI.SA.MouseButton1Click:connect(function()
-	if writefileExploit() then
-		if running == false then
-			GUI.Loadbar.Visible = true running = true
-			GUI.Loadbar:TweenSize(UDim2.new(0, 360, 0, 20),"Out","Quad",0.5,true) wait(0.3)
-			for _, child in pairs(GUI.Logs:GetChildren()) do
-				writeaudio[#writeaudio + 1] = {NAME = child.NAME.Value, ID = child.ID.Value}
-			end
-			local savetext = buildText(writeaudio)
-			local filename = 0
-			local function write()
-				local file
-				pcall(function() file = readfile("Audios"..filename..".txt") end)
-				if file then
-					filename = filename+1
-					write()
-				else
-					local text = savetext
-					text = text:gsub('\n', '\r\n')
-					writefile("Audios"..filename..".txt", text)
-				end
-			end
-			write()
-			for rep = 1,10 do
-				GUI.Loadbar.BackgroundTransparency = GUI.Loadbar.BackgroundTransparency + 0.1
-				wait(0.05)
-			end
-			GUI.Loadbar.Visible = false
-			GUI.Loadbar.BackgroundTransparency = 0
-			GUI.Loadbar.Size = UDim2.new(0, 0, 0, 20)
-			running = false
-			writeaudio = {}
-			game:FindService('StarterGui'):SetCore('SendNotification', {
-				Title = 'Audio Logger',
-				Text = 'Saved audios\n(Audios'..filename..'.txt)',
-				Icon = 'http://www.roblox.com/asset/?id=176572847',
-				Duration = 5,
-			})
-		end
-	else
-		game:FindService('StarterGui'):SetCore('SendNotification', {
-			Title = 'Audio Logger',
-			Text = 'Exploit cannot writefile :(',
-			Icon = 'http://www.roblox.com/asset/?id=176572847',
-			Duration = 5,
-		})
-	end
-end)
-
-local function makeRow(inst, auto)
-	local sid = audioId(inst)
-	if seen[sid] or FindTable(ignore, sid) then return end
-	local id = string.match(sid, "rbxasset://sounds.+") or string.match(sid, "&hash=.+") or string.match(sid, "%d+")
-	if id == nil then return end
-	seen[sid] = true
-
-	local newsound = GUI.Audio:Clone()
-	newsound.Destroying:Connect(function() seen[sid] = nil end)
-	if string.sub(id, 1, 6) == "&hash=" or string.sub(id, 1, 7) == "&0hash=" then
-		id = string.sub(id, (string.sub(id, 1, 6) == "&hash=" and 7) or (string.sub(id, 1, 7) == "&0hash=" and 8), string.len(id))
-		newsound.ImageButton.Image = 'rbxassetid://1453863294'
-	end
-	newsound.Parent = GUI.Logs
-	newsound.Name = "Row"
-	newsound.Visible = true
-	newsound.Position = UDim2.new(0,0,0, pos)
-	local scrolldown = auto and GUI.Logs.CanvasPosition.Y == GUI.Logs.CanvasSize.Y.Offset - 230
-	GUI.Logs.CanvasSize = UDim2.new(0,0,0, pos+20)
-	pos = pos+20
-
-	local tag, red = lenTag(#sid)
-	if tag then
-		newsound.Len.Text = tag
-		newsound.Len.TextColor3 = red and Color3.fromRGB(255, 110, 110) or Color3.fromRGB(200, 200, 200)
-		newsound.Len.Visible = true
-	end
-
-	local audioname = 'error'
-	local success, asset = pcall(function()
-		return MarketplaceService:GetProductInfo(id)
-	end)
-	if success and asset then
-		newsound.TextLabel.Text = asset.Name
-		audioname = asset.Name
-	else
-		newsound.TextLabel.Text = inst.Name
-		audioname = inst.Name
-	end
-	local data = Instance.new('StringValue') data.Parent = newsound data.Value = sid data.Name = 'ID'
-	local data2 = Instance.new('StringValue') data2.Parent = newsound data2.Value = audioname data2.Name = 'NAME'
-	local soundselected = false
-	newsound.ImageButton.MouseButton1Click:Connect(function()
-		if GUI.Info.Visible ~= true then
-			if soundselected == false then soundselected = true
-				newsound.ImageButton.BackgroundTransparency = 0
-			else soundselected = false
-				newsound.ImageButton.BackgroundTransparency = 1
-			end
-		end
-	end)
-	newsound.Click.MouseButton1Click:Connect(function()
-		if GUI.Info.Visible ~= true then
-			showInfo(audioname, sid, auto and inst.Name or inst:GetFullName())
-		end
-	end)
-	if scrolldown then
-		GUI.Logs.CanvasPosition = Vector2.new(0, 1e9)
-	end
-end
-
-selectedaudio = nil
-function getaudio(place)
-	if running == false then
-		GUI.Loadbar.Visible = true running = true
-		GUI.Loadbar:TweenSize(UDim2.new(0, 360, 0, 20),"Out","Quad",0.5,true) wait(0.3)
-		for _, child in pairs(place:GetDescendants()) do
-			if isAudio(child) then
-				spawn(function() makeRow(child, false) end)
-			end
-		end
-	end
-	for rep = 1,10 do
-		GUI.Loadbar.BackgroundTransparency = GUI.Loadbar.BackgroundTransparency + 0.1
-		wait(0.05)
-	end
-	GUI.Loadbar.Visible = false
-	GUI.Loadbar.BackgroundTransparency = 0
-	GUI.Loadbar.Size = UDim2.new(0, 0, 0, 20)
-	running = false
-end
-
-GUI.All.MouseButton1Click:connect(function() getaudio(game)end)
-GUI.Workspace.MouseButton1Click:connect(function() getaudio(workspace)end)
-GUI.Lighting.MouseButton1Click:connect(function() getaudio(game:GetService('Lighting'))end)
-GUI.SoundS.MouseButton1Click:connect(function() getaudio(game:GetService('SoundService'))end)
-GUI.Clr.MouseButton1Click:connect(function()
-	for _, child in pairs(GUI.Logs:GetChildren()) do
-		if child:FindFirstChild('ImageButton') then local bttn = child:FindFirstChild('ImageButton')
-			if bttn.BackgroundTransparency == 1 then
-				bttn.Parent:Destroy()
-				refreshlist()
-			end
-		end
-	end
-end)
-GUI.ClrS.MouseButton1Click:connect(function()
-	for _, child in pairs(GUI.Logs:GetChildren()) do
-		if child:FindFirstChild('ImageButton') then local bttn = child:FindFirstChild('ImageButton')
-			if bttn.BackgroundTransparency == 0 then
-				bttn.Parent:Destroy()
-				refreshlist()
-			end
-		end
-	end
-end)
-autoscan = false
-GUI.AutoScan.MouseButton1Click:connect(function()
-	if autoscan == false then autoscan = true
-		GUI.AutoScan.BackgroundTransparency = 0.5
-		game:FindService('StarterGui'):SetCore('SendNotification', {
-			Title = 'Audio Logger',
-			Text = 'Auto Scan ENABLED',
-			Icon = 'http://www.roblox.com/asset/?id=176572847',
-			Duration = 5,
-		})
-	else autoscan = false
-		GUI.AutoScan.BackgroundTransparency = 0
-		game:FindService('StarterGui'):SetCore('SendNotification', {
-			Title = 'Audio Logger',
-			Text = 'Auto Scan DISABLED',
-			Icon = 'http://www.roblox.com/asset/?id=176572847',
-			Duration = 5,
-		})
-	end
-end)
-
-itemadded = game.DescendantAdded:connect(function(added)
-	wait()
-	if autoscan == true and isAudio(added) then
-		makeRow(added, true)
-	end
-end)
-
-GUI.Info.Close.MouseButton1Click:Connect(function()
-	GUI.Info.Visible = false
-	for _, sound in pairs(game:GetService('Players').LocalPlayer.PlayerGui:GetChildren()) do
-		if sound.Name == 'SampleSound' then
-			sound:Destroy()
-		end
-	end
-	GUI.Info.Listen.Text = 'Listen'
-end)
-
-GUI.Info.Listen.MouseButton1Click:Connect(function()
-	if GUI.Info.Listen.Text == 'Listen' then
-		local samplesound = Instance.new('Sound') samplesound.Parent = game:GetService('Players').LocalPlayer.PlayerGui
-		samplesound.Looped = true samplesound.SoundId = selectedaudio samplesound:Play() samplesound.Name = 'SampleSound'
-		samplesound.Volume = 5
-		GUI.Info.Listen.Text = 'Stop'
-	else
-		for _, sound in pairs(game:GetService('Players').LocalPlayer.PlayerGui:GetChildren()) do
-			if sound.Name == 'SampleSound' then
-				sound:Destroy()
-			end
-		end
-		GUI.Info.Listen.Text = 'Listen'
-	end
-end)
 
 local function extractId(s)
-	-- no spaces, url decode (keep %26 and %3d), no spaces again
-	s = s:gsub("%s", ""):gsub("%%(%x%x)", function(h)
-		h = h:lower()
-		if h ~= "26" and h ~= "3d" and h ~= "20" then
-			return string.char(tonumber(h, 16))
-		end
-	end):gsub("%s", "")
+	local plain = match(s, "^rbxassetid://(%d+)$") or match(s, "^%d+$")
+	if plain then return plain end
 
-	local low = s:lower()
-	local pos = low:match(".*()&id=") or low:match(".*()%?id=") -- last literal &id= (or ?id=)
+	if find(s, " ", 1, true) then s = gsub(s, " +", "") end
+	if find(s, "%", 1, true) then
+		s = gsub(s, "%%(%x%x)", unhex)
+	end
 
-	local id = pos and s:sub(pos + 4):match("^[^&]*") -- up to next & / end
-		or low:match("^rbxassetid://(.*)")              -- rbxassetid://123
-		or s:match("^%d+$")                             -- bare 123
-
-	return id and (id:gsub("[\128-\255]", "")) -- no non-ascii
+	local low = lower(s)
+	local at = match(low, "^.*()&id=") or match(low, "^.*()%?id=")
+	local id
+	if at then
+		id = match(s, "^[^&]*", at + 4)
+	else
+		id = match(low, "^rbxassetid://(.*)") or match(s, "^%d+$")
+	end
+	if id and find(id, "[\128-\255]") then
+		id = gsub(id, "[\128-\255]", "")
+	end
+	return id
 end
 
--- toggle: 1st click shows the decoded id + real name, 2nd click goes back to the original
-local decoded, busy, session = false, false, 0
+local ignore = {}
+for _, n in { "action_get_up", "uuhhh", "action_falling", "action_jump", "action_jump_land", "impact_water", "action_swim", "action_footsteps_plastic" } do
+	ignore["rbxasset://sounds/" .. n .. ".mp3"] = true
+	ignore["rbxasset://sounds/" .. n .. ".ogg"] = true
+end
+
+local entries,seen,current,shownId = {},{}
+local decoded,busy,session = false, false, 0
+
+local funct    ion setCanvas()
+	logs.CanvasSize = dim(0, 0, 0, #entries * ROW_H)
+end
+
+local function setText(obj, str)
+	if not pcall(function() obj.Text = str end) then
+		notify("Could not show this ID")
+	end
+end
+
+local function render(name, id)
+	shownId = id
+	local short = stripPrefix(id)
+	nameLabel.Text = "Name: " .. name
+	wsLabel.Text = "Workspace Name:\n" .. current.path
+	setText(infoId, short)
+	if idPanel.Visible then
+		setText(idBox, short)
+	end
+	body.CanvasPosition = Vector2.new(0, 0)
+end
+
 local function setDecoded(on)
 	decoded = on
-	GUI.Info.Decode.ImageColor3 = on and Color3.fromRGB(85, 255, 127) or Color3.fromRGB(255, 255, 255)
+	decodeBtn.ImageColor3 = on and GREEN or WHITE
 end
 
--- a sound was opened/closed in the info view
-GUI.Info:GetPropertyChangedSignal("Visible"):Connect(function()
-	session = session + 1
+local function hidePanel()
+	idPanel.Visible = false
+	idBox.Text = ""
+end
+
+local function open(entry)
+	if info.Visible then return end
+	current = entry
+	session += 1
 	setDecoded(false)
-	IdPanel.Visible = false
-	IdBox.Text = ""
-	if not GUI.Info.Visible then GUI.Info.Body.InfoId.Text = "" end
-end)
+	hidePanel()
+	info.Visible = true
+	render(entry.name, entry.id)
+end
 
-GUI.Info.Decode.MouseButton1Click:Connect(function()
-	if busy or not GUI.Info.Visible or not cur then return end
+local function isAudio(o)
+	return o:IsA("Sound") or o:IsA("AudioPlayer")
+end
 
-	if decoded then
-		renderInfo(cur.name, cur.sid, cur.ws)
-		selectedaudio = cur.sid
-		setDecoded(false)
-		setIdBox()
-		return
+local function addSound(sound, auto)
+	local soundId = if sound:IsA("AudioPlayer") then sound.AssetId else sound.SoundId
+	if seen[soundId] or ignore[soundId] then return end
+
+	local id = match(soundId, "rbxasset://sounds.+") or match(soundId, "&hash=.+") or match(soundId, "%d+")
+	if not id then return end
+	seen[soundId] = true
+
+	local row = template:Clone()
+	local box = row.ImageButton
+	if sub(id, 1, 6) == "&hash=" then
+		id = sub(id, 7)
+		box.Image = "rbxassetid://1453863294"
 	end
 
-	local id = extractId(cur.sid)
-	id = id and id:match("^%d+$")
-	if not id then
-		notify('Could not decode this ID')
-		return
+	local tag, red = lenTag(#soundId)
+	if tag then
+		local len = row.Len
+		len.Text = tag
+		len.TextColor3 = red and rgb(255, 110, 110) or rgb(200, 200, 200)
+		len.Visible = true
 	end
 
-	busy = true
-	local mySession = session
-	-- real name of the decoded asset (the shown one came from the obfuscated id)
-	local ok, info = pcall(function()
-		return MarketplaceService:GetProductInfo(tonumber(id))
+	local entry = { row = row, id = soundId, name = sound.Name, path = auto and sound.Name or sound:GetFullName(), selected = false }
+	box.MouseButton1Click:Connect(function()
+		if info.Visible then return end
+		entry.selected = not entry.selected
+		box.BackgroundTransparency = entry.selected and 0 or 1
 	end)
-	busy = false
-	if mySession ~= session then return end -- info view was closed/changed while looking up
+	row.Click.MouseButton1Click:Connect(function()
+		open(entry)
+	end)
 
-	local nameLine = cur.name
-	if ok and info and info.Name then nameLine = info.Name end
-	selectedaudio = id
-	renderInfo(nameLine, id, cur.ws)
-	setDecoded(true)
-	setIdBox()
-end)
+	row.Position = dim(0, 0, 0, #entries * ROW_H)
+	entries[#entries + 1] = entry
+	row.Parent = logs
+	setCanvas()
 
--- clipboard-copy button: id in a textbox next to the window (for executors whose setclipboard mangles text)
-GUI.Info.ClipCopy.MouseButton1Click:Connect(function()
-	if not GUI.Info.Visible then return end
-	IdPanel.Visible = not IdPanel.Visible
-	if IdPanel.Visible then
-		setIdBox()
-	else
-		IdBox.Text = ""
-	end
-end)
-
-IdClose.MouseButton1Click:Connect(function()
-	IdPanel.Visible = false
-	IdBox.Text = ""
-end)
-
-function drag(gui)
-	spawn(function()
-		local UserInputService = game:GetService("UserInputService")
-		local dragging
-		local dragInput
-		local dragStart
-		local startPos
-		local function update(input)
-			local delta = input.Position - dragStart
-			gui:TweenPosition(UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y), "InOut", "Quart", 0.04, true, nil) 
-		end
-		gui.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				dragging = true
-				dragStart = input.Position
-				startPos = gui.Position
-				input.Changed:Connect(function()
-					if input.UserInputState == Enum.UserInputState.End then
-						dragging = false
-					end
-				end)
-			end
-		end)
-		gui.InputChanged:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				dragInput = input
-			end
-		end)
-		UserInputService.InputChanged:Connect(function(input)
-			if input == dragInput and dragging then
-				update(input)
-			end
-		end)
+	task.spawn(function()
+		local num = tonumber(id)
+		entry.name = num and assetName(num) or entry.name
+		row.TextLabel.Text = entry.name
 	end)
 end
-drag(AL.PopupFrame)
+
+local function remove(selected)
+	local n = 0
+	for i = 1, #entries do
+		local e = entries[i]
+		entries[i] = nil
+		if e.selected == selected then
+			seen[e.id] = nil
+			e.row:Destroy()
+		else
+			e.row.Position = dim(0, 0, 0, n * ROW_H)
+			n += 1
+			entries[n] = e
+		end
+	end
+	setCanvas()
+end
+clrSel.MouseButton1Click:Connect(function() remove(true) end)
+clrUnsel.MouseButton1Click:Connect(function() remove(false) end)
+
+local function flash()
+	loadbar.Size = dim(0, 0, 0, 20)
+	loadbar.BackgroundTransparency = 0
+	loadbar.Visible = true
+	loadbar:TweenSize(dim(0, 360, 0, 20), "Out", "Quad", 0.3, true)
+	TweenService:Create(loadbar, TweenInfo.new(0.3, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, 0.3), { BackgroundTransparency = 1 }):Play()
+end
+
+local function scan(place)
+	flash()
+	for _, child in place:GetDescendants() do
+		if isAudio(child) then
+			addSound(child)
+		end
+	end
+end
+scanGame.MouseButton1Click:Connect(function() scan(game) end)
+scanWorkspace.MouseButton1Click:Connect(function() scan(workspace) end)
+scanLighting.MouseButton1Click:Connect(function() scan(game:GetService("Lighting")) end)
+scanSounds.MouseButton1Click:Connect(function() scan(game:GetService("SoundService")) end)
+
+local autoConn
+local function stopAuto()
+	if autoConn then
+		autoConn:Disconnect()
+		autoConn = nil
+	end
+end
+autoBtn.MouseButton1Click:Connect(function()
+	if autoConn then
+		stopAuto()
+		autoBtn.BackgroundTransparency = 0
+		notify("Auto Scan DISABLED")
+		return
+	end
+	autoConn = game.DescendantAdded:Connect(function(added)
+		if not isAudio(added) then return end
+		task.wait() -- SoundId may be set right after parenting
+		if not autoConn then return end
+		local bottom = logs.CanvasPosition.Y >= logs.CanvasSize.Y.Offset - 230
+		addSound(added, true)
+		if bottom then
+			logs.CanvasPosition = Vector2.new(0, #entries * ROW_H)
+		end
+	end)
+	autoBtn.BackgroundTransparency = 0.5
+	notify("Auto Scan ENABLED")
+end)
+
+local function exists(path)
+	if isfile then return isfile(path) end
+	return (pcall(readfile, path))
+end
+
+local function save(onlySelected)
+	if not writefile then
+		notify("Exploit cannot writefile :(")
+		return
+	end
+	flash()
+
+	local out, count = { "" }, 0
+	for _, e in entries do
+		if e.selected or not onlySelected then
+			count += 1
+			out[#out + 1] = " [" .. count .. "] = {"
+			if #e.id >= 100000 then -- huge: id only
+				out[#out + 1] = "                [ID] = " .. stripPrefix(e.id)
+			else
+				out[#out + 1] = "                [NAME] = " .. e.name
+				out[#out + 1] = "                [ID] = " .. e.id
+			end
+		end
+	end
+
+	local n = 0
+	while exists("Audios" .. n .. ".txt") do
+		n += 1
+	end
+	local body = gsub(table.concat(out, "\n"), "\n", "\r\n")
+	writefile("Audios" .. n .. ".txt", body)
+	notify("Saved audios\n(Audios" .. n .. ".txt)")
+end
+saveSel.MouseButton1Click:Connect(function() save(true) end)
+saveAll.MouseButton1Click:Connect(function() save(false) end)
+
+local sample
+local function stopSample()
+	if sample then
+		sample:Destroy()
+		sample = nil
+	end
+	listenBtn.Text = "Listen"
+end
+
+clipBtn.MouseButton1Click:Connect(function()
+	if not info.Visible then return end
+	if idPanel.Visible then
+		hidePanel()
+		return
+	end
+	idPanel.Visible = true
+	setText(idBox, stripPrefix(shownId))
+end)
+idClose.MouseButton1Click:Connect(hidePanel)
+
+listenBtn.MouseButton1Click:Connect(function()
+	if sample then
+		stopSample()
+		return
+	end
+	sample = new("Sound", Players.LocalPlayer.PlayerGui, {
+		Name = "SampleSound", Looped = true, Volume = 5,
+		SoundId = if match(shownId, "^%d+$") then "rbxassetid://" .. shownId else shownId,
+	})
+	sample:Play()
+	listenBtn.Text = "Stop"
+end)
+
+infoClose.MouseButton1Click:Connect(function()
+	info.Visible = false
+	session += 1
+	setDecoded(false)
+	hidePanel()
+	infoId.Text = ""
+	stopSample()
+end)
+
+decodeBtn.MouseButton1Click:Connect(function()
+	if busy or not info.Visible then return end
+	if decoded then
+		render(current.name, current.id)
+		setDecoded(false)
+		return
+	end
+
+	local id = extractId(current.id)
+	if not (id and match(id, "^%d+$")) then
+		notify("Could not decode this ID")
+		return
+	end
+
+	local mine = session
+	busy = true
+	local name = assetName(tonumber(id))
+	busy = false
+	if mine ~= session then return end
+
+	render(name or current.name, id)
+	setDecoded(true)
+end)
+
+local function relayout()
+	local content = bodyList.AbsoluteContentSize.Y
+	local top = math.max(20, (body.AbsoluteSize.Y - content) // 2)
+	bodyPad.PaddingTop = UDim.new(0, top)
+	body.CanvasSize = dim(0, 0, 0, content + top + 6)
+end
+bodyList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(relayout)
+body:GetPropertyChangedSignal("AbsoluteSize"):Connect(relayout)
+
+local minimized = false
+minBtn.MouseButton1Click:Connect(function()
+	minimized = not minimized
+	if minimized then hidePanel() end
+	main:TweenSize(dim(0, 360, 0, minimized and 20 or 260), "Out", "Quad", 0.5, true)
+end)
+
+local dragging, dragStart, startPos
+root.InputBegan:Connect(function(input)
+	local t = input.UserInputType
+	if t ~= Enum.UserInputType.MouseButton1 and t ~= Enum.UserInputType.Touch then return end
+	dragging, dragStart, startPos = input, input.Position, root.Position
+end)
+local moveConn = UserInputService.InputChanged:Connect(function(input)
+	if not dragging then return end
+	local t = input.UserInputType
+	if t ~= Enum.UserInputType.MouseMovement and t ~= Enum.UserInputType.Touch then return end
+	local d = input.Position - dragStart
+	root.Position = dim(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+end)
+local endConn = UserInputService.InputEnded:Connect(function(input)
+	local t = input.UserInputType
+	if t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch then
+		dragging = nil
+	end
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+	hidePanel()
+	stopAuto()
+	moveConn:Disconnect()
+	endConn:Disconnect()
+	stopSample()
+	main:TweenSize(dim(0, 360, 0, 0), "Out", "Quad", 0.5, true)
+	task.wait(0.6)
+	root:TweenSize(dim(0, 0, 0, 20), "Out", "Quad", 0.5, true)
+	task.wait(0.6)
+	gui:Destroy()
+end)
