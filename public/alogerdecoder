@@ -237,7 +237,8 @@ local function render(name, id)
 	shownId = id
 	local short = stripPrefix(id)
 	nameLabel.Text = "Name: " .. name
-	wsLabel.Text = "Workspace Name:\n" .. current.path
+	local prefix = match(current.id, "^([%a]+://)") or "None"
+    wsLabel.Text = "Workspace Name: " .. current.path .. "\nPrefix: " .. prefix
 	setText(infoId, short)
 	if idPanel.Visible then
 		setText(idBox, short)
